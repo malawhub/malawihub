@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,follow">
+<title>MalawiHub tools and learning resources</title>
+<style>
+:root{color-scheme:light;--ink:#172033;--muted:#5d687b;--line:#e2e8f0;--surface:#fff;--accent:#b42332;--soft:#fff4f4}
+:root[data-theme="dark"]{color-scheme:dark;--ink:#f4f6fa;--muted:#b7c0cf;--line:#354052;--surface:#172033;--accent:#ff6877;--soft:#34242a}
+*{box-sizing:border-box}body{margin:0;padding:14px;font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--surface);color:var(--ink)}
+header{display:flex;align-items:center;gap:10px;margin-bottom:12px}.mark{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--accent);color:#fff;font-weight:800}.brand{font-weight:800;font-size:17px}.tag{font-size:12px;color:var(--muted)}
+input{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;margin:2px 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:9px}.item{display:block;padding:12px;border:1px solid var(--line);border-radius:12px;text-decoration:none;color:var(--ink);background:var(--surface)}.item:hover,.item:focus{border-color:var(--accent);background:var(--soft);outline:none}.item strong{display:block;font-size:14px}.item span{display:block;color:var(--muted);font-size:12px;margin-top:3px}.foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px;font-size:12px;color:var(--muted)}.foot a{color:var(--accent);font-weight:700;text-decoration:none}.empty{color:var(--muted);font-size:13px;display:none}
+</style>
+</head>
+<body>
+<header><span class="mark" aria-hidden="true">M</span><div><div class="brand">MalawiHub</div><div class="tag">Free learning resources and practical tools</div></div></header>
+<label for="search" class="tag">Find a resource or tool</label>
+<input id="search" type="search" placeholder="Search notes, calculators, study tools…" autocomplete="off">
+<div class="grid" id="items">
+<a class="item" href="https://malawihub.pages.dev/resources/" target="_blank" rel="noopener noreferrer" data-terms="study notes learning resources university"><strong>📚 Study resources</strong><span>Browse learning materials and subjects</span></a>
+<a class="item" href="https://malawihub.pages.dev/resources/secondary/" target="_blank" rel="noopener noreferrer" data-terms="secondary school form 1 form 2 form 3 form 4 msce"><strong>🏫 Secondary school</strong><span>Explore Forms 1–4 learning resources</span></a>
+<a class="item" href="https://malawihub.pages.dev/papers/" target="_blank" rel="noopener noreferrer" data-terms="past papers examination revision"><strong>📝 Past papers</strong><span>Find examination practice materials</span></a>
+<a class="item" href="https://malawihub.pages.dev/tools/gpa/" target="_blank" rel="noopener noreferrer" data-terms="gpa grade point average university calculator"><strong>📊 GPA calculator</strong><span>Calculate a university GPA</span></a>
+<a class="item" href="https://malawihub.pages.dev/tools/chemistry/" target="_blank" rel="noopener noreferrer" data-terms="chemistry calculator science"><strong>🧪 Chemistry tools</strong><span>Open chemistry calculation tools</span></a>
+<a class="item" href="https://malawihub.pages.dev/tools/timetable/" target="_blank" rel="noopener noreferrer" data-terms="study timetable schedule planner"><strong>🗓️ Study timetable</strong><span>Organise study time and tasks</span></a>
+<a class="item" href="https://malawihub.pages.dev/online-class/portal.html" target="_blank" rel="noopener noreferrer" data-terms="online class classroom teacher student learning"><strong>🎥 Online Class</strong><span>Access MalawiHub classroom services</span></a>
+<a class="item" href="https://malawihub.pages.dev/video-studio/" target="_blank" rel="noopener noreferrer" data-terms="video lesson studio teaching content"><strong>🎬 Video Lesson Studio</strong><span>Create teaching and learning videos</span></a>
+<a class="item" href="https://malawihub.pages.dev/business/" target="_blank" rel="noopener noreferrer" data-terms="business connector business tools"><strong>💼 Business Connector</strong><span>Explore business services</span></a>
+</div>
+<p class="empty" id="empty">No matching items. Try another search.</p>
+<div class="foot"><span>Provided by MalawiHub</span><a href="https://malawihub.pages.dev/partners/" target="_blank" rel="noopener noreferrer">Partner with us ↗</a></div>
+<script>
+const search=document.getElementById('search'),items=[...document.querySelectorAll('.item')],empty=document.getElementById('empty');
+search.addEventListener('input',()=>{const q=search.value.trim().toLowerCase();let count=0;items.forEach(item=>{const show=(item.textContent+' '+item.dataset.terms).toLowerCase().includes(q);item.hidden=!show;if(show)count++});empty.style.display=count?'none':'block';resize()});
+const params=new URLSearchParams(location.search);if(params.get('theme')==='dark')document.documentElement.dataset.theme='dark';
+function resize(){const h=Math.ceil(document.documentElement.scrollHeight);if(parent!==window)parent.postMessage({type:'malawihub-widget-height',height:h},'https://malawihub.pages.dev')}
+new ResizeObserver(resize).observe(document.body);window.addEventListener('load',resize);window.addEventListener('resize',resize);resize();
+</script>
+</body>
+</html>

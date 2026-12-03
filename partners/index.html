@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Partner with MalawiHub | Embed Free Learning Tools</title>
+<meta name="description" content="Help learners and everyday users discover MalawiHub. Add a free MalawiHub resource widget to your website or link directly to useful tools and learning resources.">
+<meta name="robots" content="index,follow"><link rel="canonical" href="https://malawihub.pages.dev/partners/">
+<meta property="og:type" content="website"><meta property="og:title" content="Partner with MalawiHub"><meta property="og:description" content="Embed MalawiHub's free learning-resource and tools directory on your website.">
+<meta name="theme-color" content="#111827">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f7fa;color:#172033;font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}header{background:#111827;color:white;padding:16px max(20px,calc((100% - 1000px)/2));display:flex;justify-content:space-between;align-items:center;gap:16px}header a{color:white;text-decoration:none}.wrap{max-width:1000px;margin:28px auto;padding:0 18px}.hero,.panel{background:white;border:1px solid #e2e8f0;border-radius:18px;padding:24px;margin-bottom:18px}.eyebrow{color:#b42332;font-weight:800;font-size:12px;letter-spacing:.08em}.hero h1{font-size:clamp(30px,5vw,46px);line-height:1.1;margin:8px 0 12px}.muted{color:#596579}.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}.step{background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:15px}.code{display:block;width:100%;min-height:90px;resize:vertical;padding:14px;border:1px solid #cbd5e1;border-radius:10px;background:#101827;color:#f8fafc;font:13px/1.6 ui-monospace,monospace}.button{display:inline-block;border:0;border-radius:9px;background:#b42332;color:#fff;padding:11px 16px;font-weight:700;cursor:pointer;text-decoration:none}.links{display:flex;flex-wrap:wrap;gap:12px}.links a{color:#a51f2c;font-weight:700}footer{text-align:center;color:#687386;padding:20px;font-size:13px}
+</style>
+</head>
+<body>
+<header><strong>🇲🇼 MalawiHub</strong><a href="/">Visit main website ↗</a></header>
+<main class="wrap">
+<section class="hero"><div class="eyebrow">OPEN PARTNERSHIP</div><h1>Bring useful MalawiHub resources to your website.</h1><p class="muted">Schools, education websites, community organisations, blogs and businesses can link to MalawiHub or embed our free resource directory. The widget helps visitors discover resources while the actual tools and content continue to run on MalawiHub.</p><a class="button" href="#embed">Get the free embed code</a></section>
+<section class="panel"><h2>Ways to work together</h2><div class="steps">
+<div class="step"><strong>1. Add a link</strong><p class="muted">Link to a relevant MalawiHub page from your resource lists, student portal or website navigation.</p></div>
+<div class="step"><strong>2. Embed the widget</strong><p class="muted">Display a compact, searchable MalawiHub directory on your website using one script tag.</p></div>
+<div class="step"><strong>3. Share selected resources</strong><p class="muted">Share direct links to tools and learning materials so visitors land on the page they need.</p></div>
+</div></section>
+<section class="panel" id="embed"><h2>Embed the MalawiHub widget</h2><p class="muted">Copy this code and paste it where you want the widget to appear in your website's HTML. It loads a responsive directory from MalawiHub. Visitors open the selected resource on MalawiHub.</p>
+<textarea class="code" id="snippet" readonly><div id="malawihub-resources"></div>
+<script src="https://malawihub.pages.dev/embed/malawihub.js" data-theme="light" data-height="560"></script></textarea>
+<p><button class="button" id="copy">Copy embed code</button> <span id="status" class="muted" role="status" aria-live="polite"></span></p>
+<p class="muted">Optional settings: set <code>data-theme="dark"</code> for a dark widget, or <code>data-height="640"</code> to choose the initial height. The widget adjusts its height as visitors search.</p>
+</section>
+<section class="panel"><h2>Direct links you can share</h2><div class="links">
+<a href="/resources/">Study resources</a><a href="/resources/secondary/">Secondary school resources</a><a href="/papers/">Past papers</a><a href="/tools/gpa/">GPA calculator</a><a href="/tools/timetable/">Study timetable</a><a href="/online-class/portal.html">Online Class</a><a href="/video-studio/">Video Lesson Studio</a>
+</div></section>
+<section class="panel"><h2>Partnership principles</h2><ul class="muted"><li>Basic linking and the directory widget are free to use.</li><li>Keep the widget attribution and destination links intact.</li><li>Do not copy, re-host or claim ownership of MalawiHub content.</li><li>Do not frame private portals, account pages or admin tools on third-party websites.</li><li>For a formal school or organisation partnership, contact MalawiHub through the <a href="/feedback/">feedback page</a>.</li></ul></section>
+</main><footer>MalawiHub · Built in Malawi · Available worldwide</footer>
+<script>
+document.getElementById('copy').addEventListener('click',async()=>{const text=document.getElementById('snippet').value,status=document.getElementById('status');try{await navigator.clipboard.writeText(text);status.textContent='Copied.'}catch(e){const box=document.getElementById('snippet');box.select();status.textContent='Select and copy the highlighted code.'}});
+</script>
+</body></html>
