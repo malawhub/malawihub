@@ -20,8 +20,8 @@ public class SmartKeyboardService extends InputMethodService {
  private void build(){
   root.removeAllViews();
   LinearLayout t=row();
-  key(t,"ABC",1,()->change("ABC"),layout.equals("ABC")); key(t,"MATH",1,()->change("MATH"),layout.equals("MATH")); key(t,"COMPUTER",1.4f,()->change("COMPUTER"),layout.equals("COMPUTER")); add(t,40);
-  if(layout.equals("MATH")) math(); else if(layout.equals("COMPUTER")) computer(); else abc();
+  key(t,"ABC",1,()->change("ABC"),layout.equals("ABC")); key(t,"MATH",1,()->change("MATH"),layout.equals("MATH")); key(t,"CHEM",1,()->change("CHEM"),layout.equals("CHEM")); key(t,"COMPUTER",1.4f,()->change("COMPUTER"),layout.equals("COMPUTER")); add(t,40);
+  if(layout.equals("MATH")) math(); else if(layout.equals("CHEM")) chem(); else if(layout.equals("COMPUTER")) computer(); else abc();
  }
  private void change(String s){layout=s;shift=false;build();}
  private LinearLayout row(){LinearLayout r=new LinearLayout(this);r.setGravity(Gravity.CENTER);return r;}
@@ -41,6 +41,16 @@ public class SmartKeyboardService extends InputMethodService {
  private void letters(String s){LinearLayout r=row();for(char c:s.toCharArray()){String v=""+(shift?Character.toUpperCase(c):c);key(r,v,1,()->{put(v);if(shift){shift=false;build();}},false);}add(r,47);}
  private void math(){symbols("π √ ∛ ∞ ≠ ≈ ≤ ≥ ± ×");symbols("÷ − + = ^ % ∑ ∫ ∂ ∆");symbols("α β γ θ λ μ σ ω ° !");symbols("( ) [ ] { } | → ← ⌫");LinearLayout r=row();key(r,"ABC",1.2f,()->change("ABC"),false);key(r,"space",3.5f,()->put(" "),false);key(r,"↵",1.2f,this::enter,false);add(r,48);}
  private void symbols(String line){LinearLayout r=row();for(String s:line.split(" ")){key(r,s,1,()->{if(layout.equals("COMPUTER"))computerKey(s);else if(s.equals("⌫"))del();else put(s);},false);}add(r,46);}
+ private void chem(){
+  symbols("H₂ O₂ N₂ H₂O CO₂ HCl NaCl NH₃ CH₄");
+  symbols("Na⁺ K⁺ Ca²⁺ Mg²⁺ Cl⁻ OH⁻ H⁺ NH₄⁺ SO₄²⁻");
+  symbols("NO₃⁻ CO₃²⁻ HCO₃⁻ PO₄³⁻ Fe²⁺ Fe³⁺ Cu²⁺ Zn²⁺");
+  symbols("→ ⇌ ⇄ ⇒ ⇐ ↑ ↓ Δ hv");
+  symbols("₀ ₁ ₂ ₃ ₄ ₅ ₆ ₇ ₈ ₉");
+  symbols("⁰ ¹ ² ³ ⁴ ⁺ ⁻ ± °C");
+  symbols("α β γ λ μ π ∑ ∆ ∞");
+  LinearLayout r=row();key(r,"ABC",1,()->change("ABC"),false);key(r,"MATH",1,()->change("MATH"),false);key(r,"space",2.5f,()->put(" "),false);key(r,"⌫",1,()->del(),false);key(r,"↵",1,()->enter(),false);add(r,46);
+ }
  private void computer(){
   symbols("Esc F1 F2 F3 F4 F5 F6 F7 F8 F9 F10 F11 F12");
   symbols("` 1 2 3 4 5 6 7 8 9 0 - = ⌫");
