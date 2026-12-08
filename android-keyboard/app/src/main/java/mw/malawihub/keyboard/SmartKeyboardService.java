@@ -52,7 +52,7 @@ public class SmartKeyboardService extends InputMethodService {
  private void computerKey(String s){
   if(s.equals("⌫")){del();return;}
   if(s.equals("↵")){enter();return;}
-  if(s.equals("Tab")){put("\\t");return;}
+  if(s.equals("Tab")){put(String.valueOf((char)9));return;}
   if(s.equals("Backslash")){put(String.valueOf((char)92));return;}
   if(s.length()==1){put(shift?s.toUpperCase():s);return;}
   // Function and modifier keys are presented as computer controls; they do not type their labels.
