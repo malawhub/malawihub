@@ -1,0 +1,30 @@
+{
+  "brand": "MalawiHub",
+  "model": "independent-products",
+  "principles": [
+    "Each product has its own route and entry point.",
+    "Each product can be developed, tested and released independently.",
+    "Products share MalawiHub branding without sharing product-specific interfaces.",
+    "Shared authentication or data services are optional integrations, not requirements for product navigation.",
+    "Existing URLs and user data must remain compatible during migration."
+  ],
+  "products": [
+    {"id":"learning","name":"MalawiHub Learning","path":"/resources/","group":"education"},
+    {"id":"classroom","name":"MalawiHub Classroom","path":"/online-class/portal.html","group":"education"},
+    {"id":"teacher","name":"MalawiHub Teacher","path":"/teacher-portal/","group":"education"},
+    {"id":"student","name":"MalawiHub Student","path":"/student-portal/","group":"education"},
+    {"id":"ai-class","name":"MalawiHub AI Class","path":"/ai-class/","group":"education"},
+    {"id":"gpa","name":"MalawiHub GPA Calculator","path":"/tools/gpa-calculator-malawi/","group":"tools"},
+    {"id":"grade","name":"MalawiHub Grade Calculator","path":"/tools/grade-calculator-malawi/","group":"tools"},
+    {"id":"chemistry","name":"MalawiHub Chemistry Calculator","path":"/tools/chemistry-calculator-malawi/","group":"tools"},
+    {"id":"percentage","name":"MalawiHub Percentage Calculator","path":"/tools/percentage-calculator-malawi/","group":"tools"},
+    {"id":"currency","name":"MalawiHub Currency Calculator","path":"/tools/currency-calculator-malawi/","group":"tools"},
+    {"id":"profit","name":"MalawiHub Profit Calculator","path":"/tools/profit-calculator-malawi/","group":"tools"},
+    {"id":"timetable","name":"MalawiHub Timetable","path":"/tools/study-timetable-malawi/","group":"tools"},
+    {"id":"assignment-cover","name":"MalawiHub Assignment Cover","path":"/tools/assignment-cover-page-malawi/","group":"tools"},
+    {"id":"smart-writer","name":"MalawiHub Smart Writer","path":"/tools/smart-writer/","group":"tools"},
+    {"id":"business","name":"MalawiHub Business","path":"/business/","group":"business"},
+    {"id":"studio","name":"MalawiHub Studio","path":"/video-studio/","group":"creative"},
+    {"id":"keyboard","name":"MalawiHub Keyboard","path":"/android-keyboard/","group":"technology"}
+  ]
+}
