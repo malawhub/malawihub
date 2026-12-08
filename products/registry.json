@@ -115,12 +115,6 @@
       "group": "business"
     },
     {
-      "id": "studio",
-      "name": "MalawiHub Studio",
-      "path": "/video-studio/index.html",
-      "group": "creative"
-    },
-    {
       "id": "keyboard",
       "name": "MalawiHub Keyboard",
       "path": "/download/",
