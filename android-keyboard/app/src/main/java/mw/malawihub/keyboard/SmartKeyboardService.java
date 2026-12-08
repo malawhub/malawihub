@@ -1,5 +1,4 @@
 package mw.malawihub.keyboard;
-
 import android.inputmethodservice.InputMethodService;
 import android.graphics.Color;
 import android.graphics.Typeface;
@@ -12,127 +11,47 @@ import android.widget.Button;
 import android.widget.LinearLayout;
 
 public class SmartKeyboardService extends InputMethodService {
-    private LinearLayout root;
-    private boolean shift = false;
-
-    @Override
-    public View onCreateInputView() {
-        root = new LinearLayout(this);
-        root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(6, 6, 6, 6);
-        root.setBackgroundColor(Color.WHITE);
-
-        // Let the editor resize/pan naturally above the IME like a modern Android keyboard.
-        if (getWindow() != null && getWindow().getWindow() != null) {
-            getWindow().getWindow().setSoftInputMode(
-                android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE
-            );
-        }
-
-        buildKeyboard();
-        return root;
-    }
-
-    private void buildKeyboard() {
-        root.removeAllViews();
-        addRow("QWERTYUIOP");
-        addRow("ASDFGHJKL");
-        addRow("ZXCVBNM");
-        addBottomRow();
-    }
-
-    private void addRow(String letters) {
-        LinearLayout row = new LinearLayout(this);
-        row.setGravity(Gravity.CENTER);
-        for (char c : letters.toCharArray()) {
-            Button b = key(String.valueOf(shift ? c : Character.toLowerCase(c)));
-            row.addView(b, new LinearLayout.LayoutParams(0, 48, 1));
-        }
-        root.addView(row, new LinearLayout.LayoutParams(-1, 50));
-    }
-
-    private void addBottomRow() {
-        LinearLayout row = new LinearLayout(this);
-        row.setGravity(Gravity.CENTER);
-
-        Button shiftKey = key(shift ? "SHIFT" : "shift");
-        shiftKey.setOnClickListener(v -> { shift = !shift; buildKeyboard(); });
-        row.addView(shiftKey, new LinearLayout.LayoutParams(0, 50, 1.2f));
-
-        Button space = key("space");
-        space.setOnClickListener(v -> commit(" "));
-        row.addView(space, new LinearLayout.LayoutParams(0, 50, 3.0f));
-
-        Button back = key("⌫");
-        back.setOnClickListener(v -> deleteOne());
-        row.addView(back, new LinearLayout.LayoutParams(0, 50, 1.2f));
-
-        Button enter = key("↵");
-        enter.setOnClickListener(v -> enter());
-        row.addView(enter, new LinearLayout.LayoutParams(0, 50, 1.2f));
-
-        root.addView(row, new LinearLayout.LayoutParams(-1, 54));
-    }
-
-    private Button key(String label) {
-        Button b = new Button(this);
-        b.setText(label);
-        b.setTextSize(14);
-        b.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
-        b.setAllCaps(false);
-        b.setGravity(Gravity.CENTER);
-        GradientDrawable bg = new GradientDrawable();
-        bg.setColor(Color.rgb(245, 245, 245));
-        bg.setCornerRadius(12);
-        b.setBackground(bg);
-        b.setOnClickListener(v -> {
-            if (!label.equals("shift") && !label.equals("SHIFT")
-                    && !label.equals("space") && !label.equals("⌫") && !label.equals("↵")) {
-                commit(label);
-                shift = false;
-                buildKeyboard();
-            }
-        });
-        return b;
-    }
-
-    private void commit(String s) {
-        InputConnection ic = getCurrentInputConnection();
-        if (ic != null) ic.commitText(s, 1);
-    }
-
-    private void deleteOne() {
-        InputConnection ic = getCurrentInputConnection();
-        if (ic == null) return;
-        CharSequence selected = ic.getSelectedText(0);
-        if (selected != null && selected.length() > 0) {
-            ic.commitText("", 1);
-            return;
-        }
-        ic.deleteSurroundingText(1, 0);
-    }
-
-    private void enter() {
-        InputConnection ic = getCurrentInputConnection();
-        if (ic == null) return;
-        EditorInfo info = getCurrentInputEditorInfo();
-        int action = info == null ? EditorInfo.IME_ACTION_NONE
-                : (info.imeOptions & EditorInfo.IME_MASK_ACTION);
-
-        if (action != EditorInfo.IME_ACTION_NONE && action != EditorInfo.IME_ACTION_UNSPECIFIED) {
-            ic.performEditorAction(action);
-        } else {
-            ic.commitText("\n", 1);
-        }
-
-        // Enter never forces shift/capitalization.
-        shift = false;
-        buildKeyboard();
-    }
-
-    @Override
-    public void onStartInput(EditorInfo attribute, boolean restarting) {
-        super.onStartInput(attribute, restarting);
-        shift = false;
-    }
+ private LinearLayout root;
+ private String layout="ABC";
+ private boolean shift=false;
+ @Override public View onCreateInputView(){
+  root=new LinearLayout(this); root.setOrientation(LinearLayout.VERTICAL); root.setPadding(5,5,5,5); root.setBackgroundColor(Color.rgb(25,25,29)); build(); return root;
+ }
+ private void build(){
+  root.removeAllViews();
+  LinearLayout t=row();
+  key(t,"ABC",1,()->change("ABC"),layout.equals("ABC")); key(t,"MATH",1,()->change("MATH"),layout.equals("MATH")); key(t,"COMPUTER",1.4f,()->change("COMPUTER"),layout.equals("COMPUTER")); add(t,40);
+  if(layout.equals("MATH")) math(); else if(layout.equals("COMPUTER")) computer(); else abc();
+ }
+ private void change(String s){layout=s;shift=false;build();}
+ private LinearLayout row(){LinearLayout r=new LinearLayout(this);r.setGravity(Gravity.CENTER);return r;}
+ private void add(LinearLayout r,int h){LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,h);p.topMargin=2;root.addView(r,p);}
+ private void key(LinearLayout r,String s,float w,Runnable a,boolean active){
+  Button b=new Button(this);b.setText(s);b.setTextSize(s.length()>3?9:14);b.setTypeface(Typeface.DEFAULT,Typeface.BOLD);b.setAllCaps(false);b.setMinWidth(0);b.setMinimumWidth(0);b.setPadding(1,0,1,0);b.setTextColor(active?Color.WHITE:Color.rgb(35,35,40));
+  GradientDrawable d=new GradientDrawable();d.setColor(active?Color.rgb(170,20,30):Color.rgb(245,245,248));d.setCornerRadius(8);b.setBackground(d);b.setOnClickListener(v->a.run());
+  LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,-1,w);p.setMargins(2,2,2,2);r.addView(b,p);
+ }
+ private void abc(){
+  letters("qwertyuiop");letters("asdfghjkl");
+  LinearLayout r=row();key(r,"⇧",1.3f,()->{shift=!shift;build();},false);
+  for(char c:"zxcvbnm".toCharArray()){String s=""+(shift?Character.toUpperCase(c):c);key(r,s,1,()->{put(s);if(shift){shift=false;build();}},false);}
+  key(r,"⌫",1.3f,this::del,false);add(r,47);
+  r=row();key(r,"?123",1.2f,()->change("MATH"),false);key(r,",",.8f,()->put(","),false);key(r,"space",4,()->put(" "),false);key(r,".",.8f,()->put("."),false);key(r,"↵",1.2f,this::enter,false);add(r,48);
+ }
+ private void letters(String s){LinearLayout r=row();for(char c:s.toCharArray()){String v=""+(shift?Character.toUpperCase(c):c);key(r,v,1,()->{put(v);if(shift){shift=false;build();}},false);}add(r,47);}
+ private void math(){symbols("π √ ∛ ∞ ≠ ≈ ≤ ≥ ± ×");symbols("÷ − + = ^ % ∑ ∫ ∂ ∆");symbols("α β γ θ λ μ σ ω ° !");symbols("( ) [ ] { } | → ← ⌫");LinearLayout r=row();key(r,"ABC",1.2f,()->change("ABC"),false);key(r,"space",3.5f,()->put(" "),false);key(r,"↵",1.2f,this::enter,false);add(r,48);}
+ private void symbols(String line){LinearLayout r=row();for(String s:line.split(" ")){key(r,s,1,()->{if(s.equals("⌫"))del();else put(s);},false);}add(r,46);}
+ private void computer(){
+  symbols("Esc F1 F2 F3 F4 F5 F6 F7 F8 F9 F10 F11 F12");
+  symbols("` 1 2 3 4 5 6 7 8 9 0 - = ⌫");
+  symbols("Tab q w e r t y u i o p [ ] Backslash");
+  symbols("Caps a s d f g h j k l ; ' ↵");
+  symbols("Shift z x c v b n m , . / ↑");
+  LinearLayout r=row();key(r,"Ctrl",1,()->{},false);key(r,"Alt",1,()->{},false);key(r,"Win",1,()->{},false);key(r,"space",3,()->put(" "),false);key(r,"←",1,()->move(-1),false);key(r,"↓",1,()->move(1),false);key(r,"→",1,()->move(1),false);add(r,46);
+ }
+ private void put(String s){InputConnection ic=getCurrentInputConnection();if(ic!=null)ic.commitText(s,1);}
+ private void del(){InputConnection ic=getCurrentInputConnection();if(ic==null)return;CharSequence s=ic.getSelectedText(0);if(s!=null&&s.length()>0)ic.commitText("",1);else ic.deleteSurroundingText(1,0);}
+ private void move(int d){InputConnection ic=getCurrentInputConnection();if(ic!=null)ic.sendKeyEvent(new android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN,d<0?android.view.KeyEvent.KEYCODE_DPAD_LEFT:android.view.KeyEvent.KEYCODE_DPAD_RIGHT));}
+ private void enter(){InputConnection ic=getCurrentInputConnection();if(ic==null)return;EditorInfo e=getCurrentInputEditorInfo();int a=e==null?EditorInfo.IME_ACTION_NONE:e.imeOptions&EditorInfo.IME_MASK_ACTION;if(a!=EditorInfo.IME_ACTION_NONE&&a!=EditorInfo.IME_ACTION_UNSPECIFIED)ic.performEditorAction(a);else ic.commitText("\n",1);shift=false;build();}
+ @Override public void onStartInput(EditorInfo a,boolean restarting){super.onStartInput(a,restarting);shift=false;}
 }
