@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Currency Calculator - MalawiHub</title>
+    <meta name="description" content="Convert between Malawi Kwacha and other currencies with the MalawiHub Currency Calculator.">
+    <meta name="robots" content="index,follow">
+    <link rel="canonical" href="https://malawihub.pages.dev/tools/currency/">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Currency Calculator | MalawiHub">
+    <meta property="og:description" content="Convert between Malawi Kwacha and other currencies with the MalawiHub Currency Calculator.">
+    <meta property="og:url" content="https://malawihub.pages.dev/tools/currency/">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Currency Calculator | MalawiHub">
+    <meta name="twitter:description" content="Convert between Malawi Kwacha and other currencies with the MalawiHub Currency Calculator.">
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+            margin: 0;
+            padding: 20px;
+            color: #222;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+            margin-bottom: 6px;
+            font-weight: bold;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            margin-top: 20px;
+            border: none;
+            border-radius: 8px;
+            background: #1769aa;
+            color: white;
+            font-size: 17px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            opacity: 0.9;
+        }
+
+        .result {
+            margin-top: 25px;
+            padding: 18px;
+            background: #eef7ff;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .result-value {
+            font-size: 24px;
+            font-weight: bold;
+            margin-top: 8px;
+        }
+
+        .note {
+            margin-top: 20px;
+            font-size: 13px;
+            color: #666;
+            line-height: 1.5;
+        }
+
+        .swap {
+            background: #555;
+            margin-top: 10px;
+        }
+
+        .rate-box {
+            margin-top: 15px;
+            padding: 12px;
+            background: #f8f8f8;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+    </style>
+<style>
+*{box-sizing:border-box}
+html,body{max-width:100%;overflow-x:hidden}
+img,video,canvas,iframe{max-width:100%}
+@media (orientation:landscape) and (max-width:900px){
+  body{min-width:0}
+  header{max-width:100%}
+  main,.container,.wrap,.app,.page,.content{max-width:100%;width:100%}
+  .grid,.cards,.tools-grid,.feature-grid,.form-grid,.columns,.row-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .card,.panel,.box,.section,.container{padding:clamp(12px,2vw,22px)}
+  h1{font-size:clamp(25px,5vw,40px)}
+  h2{font-size:clamp(21px,4vw,30px)}
+}
+@media (orientation:portrait) and (max-width:650px){
+  body{min-width:0}
+  .grid,.cards,.tools-grid,.feature-grid,.form-grid,.columns,.row-grid{grid-template-columns:1fr}
+  input,select,textarea,button{max-width:100%}
+}
+.product-brand{font-weight:800;letter-spacing:.2px;color:#b91c1c}a{color:#b91c1c}</style></head>
+
+<body>
+
+<div class="container">
+    <h1>💱 Currency Calculator</h1>
+    <p class="subtitle">Convert currencies quickly</p>
+
+    <label for="amount">Amount</label>
+    <input type="number" id="amount" value="1" min="0" step="any">
+
+    <label for="from">From</label>
+    <select id="from">
+        <option value="MWK">MWK - Malawi Kwacha</option>
+        <option value="USD">USD - US Dollar</option>
+        <option value="ZAR">ZAR - South African Rand</option>
+        <option value="GBP">GBP - British Pound</option>
+        <option value="EUR">EUR - Euro</option>
+        <option value="ZMW">ZMW - Zambian Kwacha</option>
+        <option value="TZS">TZS - Tanzanian Shilling</option>
+    </select>
+
+    <label for="to">To</label>
+    <select id="to">
+        <option value="USD">USD - US Dollar</option>
+        <option value="MWK">MWK - Malawi Kwacha</option>
+        <option value="ZAR">ZAR - South African Rand</option>
+        <option value="GBP">GBP - British Pound</option>
+        <option value="EUR">EUR - Euro</option>
+        <option value="ZMW">ZMW - Zambian Kwacha</option>
+        <option value="TZS">TZS - Tanzanian Shilling</option>
+    </select>
+
+    <button onclick="convert()">Convert</button>
+    <button class="swap" onclick="swapCurrencies()">⇄ Swap Currencies</button>
+
+    <div class="result">
+        <div>Converted Amount</div>
+        <div class="result-value" id="result">0.00</div>
+    </div>
+
+    <div class="rate-box" id="rateInfo">
+        Enter an amount and select currencies.
+    </div>
+
+    <div class="note">
+        <strong>Note:</strong> Exchange rates can change frequently.
+        This calculator uses editable example rates and should not be
+        treated as a live market-rate service.
+    </div>
+</div>
+
+<script>
+const rates = {
+    MWK: 1,
+    USD: 1730,
+    ZAR: 95,
+    GBP: 2350,
+    EUR: 2010,
+    ZMW: 70,
+    TZS: 0.67
+};
+
+function convert() {
+    const amount = parseFloat(document.getElementById("amount").value);
+    const from = document.getElementById("from").value;
+    const to = document.getElementById("to").value;
+
+    if (isNaN(amount) || amount < 0) {
+        document.getElementById("result").textContent = "Enter a valid amount";
+        return;
+    }
+
+    const amountInMWK = amount * rates[from];
+    const converted = amountInMWK / rates[to];
+
+    document.getElementById("result").textContent =
+        converted.toLocaleString(undefined, {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        }) + " " + to;
+
+    const rate = rates[from] / rates[to];
+
+    document.getElementById("rateInfo").textContent =
+        "1 " + from + " ≈ " +
+        rate.toLocaleString(undefined, {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 4
+        }) + " " + to;
+}
+
+function swapCurrencies() {
+    const from = document.getElementById("from");
+    const to = document.getElementById("to");
+
+    const oldFrom = from.value;
+    from.value = to.value;
+    to.value = oldFrom;
+
+    convert();
+}
+
+convert();
+</script>
+
+  <p style="text-align:center;margin:20px 0"><a href="./">MalawiHub product home</a></p>
+
+
+<style>
+.mh-app-download{margin:24px auto;padding:18px;border-radius:14px;background:#111827;color:#fff;max-width:760px;text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.12)}
+.mh-app-download h2{margin:0 0 7px;font-size:20px}
+.mh-app-download p{margin:0 0 14px;line-height:1.45;opacity:.9}
+.mh-app-download a{display:inline-block;background:#dc2626;color:#fff!important;text-decoration:none;padding:11px 18px;border-radius:9px;font-weight:700}
+</style>
+
+</body>
+</html>
