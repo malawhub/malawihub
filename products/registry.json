@@ -17,21 +17,10 @@
     },
     {
       "id": "classroom",
-      "name": "MalawiHub Classroom",
+      "name": "MalawiHub Online Class",
       "path": "/online-class/portal.html",
-      "group": "education"
-    },
-    {
-      "id": "teacher",
-      "name": "MalawiHub Teacher",
-      "path": "/teacher-portal/index.html",
-      "group": "education"
-    },
-    {
-      "id": "student",
-      "name": "MalawiHub Student",
-      "path": "/student-portal/index.html",
-      "group": "education"
+      "group": "education",
+      "description": "One online classroom service with teacher and student access."
     },
     {
       "id": "ai-class",
