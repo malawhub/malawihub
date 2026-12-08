@@ -22,7 +22,7 @@ public class MainActivity extends Activity {
         root.setBackgroundColor(Color.WHITE);
 
         TextView title = new TextView(this);
-        title.setText("MalawiHub Smart Keyboard");
+        title.setText("MalawiHub Keyboard");
         title.setTextSize(25);
         title.setTextColor(Color.rgb(170, 20, 30));
         title.setGravity(Gravity.CENTER);
@@ -39,7 +39,7 @@ public class MainActivity extends Activity {
         root.addView(info, ip);
 
         Button enable = new Button(this);
-        enable.setText("Enable MalawiHub Smart Keyboard");
+        enable.setText("Enable MalawiHub Keyboard");
         LinearLayout.LayoutParams ep = new LinearLayout.LayoutParams(-1, -2);
         ep.topMargin = 24;
         root.addView(enable, ep);
