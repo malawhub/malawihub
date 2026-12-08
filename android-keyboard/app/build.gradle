@@ -11,7 +11,7 @@ android {
         versionName '1.0.0'
     }
     buildTypes {
-        debug { applicationIdSuffix '.debug'; versionNameSuffix '-debug' }
+        debug { }
         release { minifyEnabled false; shrinkResources false; debuggable false }
     }
 }
