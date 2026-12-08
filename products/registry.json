@@ -42,50 +42,74 @@
     {
       "id": "gpa",
       "name": "MalawiHub GPA Calculator",
-      "path": "/tools/gpa-calculator-malawi/",
-      "group": "tools"
+      "path": "/tools/gpa/",
+      "group": "tools",
+      "landing_path": "/tools/gpa-calculator-malawi/",
+      "app_path": "/tools/gpa/",
+      "status": "existing-app-route; extraction-pending"
     },
     {
       "id": "grade",
       "name": "MalawiHub Grade Calculator",
-      "path": "/tools/grade-calculator-malawi/",
-      "group": "tools"
+      "path": "/tools/grade/",
+      "group": "tools",
+      "landing_path": "/tools/grade-calculator-malawi/",
+      "app_path": "/tools/grade/",
+      "status": "existing-app-route; extraction-pending"
     },
     {
       "id": "chemistry",
       "name": "MalawiHub Chemistry Calculator",
-      "path": "/tools/chemistry-calculator-malawi/",
-      "group": "tools"
+      "path": "/tools/chemistry/",
+      "group": "tools",
+      "landing_path": "/tools/chemistry-calculator-malawi/",
+      "app_path": "/tools/chemistry/",
+      "status": "existing-app-route; extraction-pending"
     },
     {
       "id": "percentage",
       "name": "MalawiHub Percentage Calculator",
-      "path": "/tools/percentage-calculator-malawi/",
-      "group": "tools"
+      "path": "/tools/percentage/",
+      "group": "tools",
+      "landing_path": "/tools/percentage-calculator-malawi/",
+      "app_path": "/tools/percentage/",
+      "status": "existing-app-route; extraction-pending"
     },
     {
       "id": "currency",
       "name": "MalawiHub Currency Calculator",
-      "path": "/tools/currency-calculator-malawi/",
-      "group": "tools"
+      "path": "/tools/currency/",
+      "group": "tools",
+      "landing_path": "/tools/currency-calculator-malawi/",
+      "app_path": "/tools/currency/",
+      "status": "existing-app-route; extraction-pending"
     },
     {
       "id": "profit",
       "name": "MalawiHub Profit Calculator",
-      "path": "/tools/profit-calculator-malawi/",
-      "group": "tools"
+      "path": "/tools/profit/",
+      "group": "tools",
+      "landing_path": "/tools/profit-calculator-malawi/",
+      "app_path": "/tools/profit/",
+      "status": "existing-app-route; extraction-pending"
     },
     {
       "id": "timetable",
       "name": "MalawiHub Timetable",
-      "path": "/tools/study-timetable-malawi/",
-      "group": "tools"
+      "path": "/tools/timetable/",
+      "group": "tools",
+      "landing_path": "/tools/study-timetable-malawi/",
+      "app_path": "/tools/timetable/",
+      "status": "existing-app-route; extraction-pending"
     },
     {
       "id": "assignment-cover",
       "name": "MalawiHub Assignment Cover",
-      "path": "/tools/assignment-cover-page-malawi/",
-      "group": "tools"
+      "path": "/tools/assignment/",
+      "group": "tools",
+      "landing_path": "/tools/assignment-cover-page-malawi/",
+      "app_path": "/tools/assignment/",
+      "status": "existing-app-route; extraction-pending"
     },
     {
       "id": "smart-writer",
@@ -111,5 +135,6 @@
       "path": "/download/",
       "group": "technology"
     }
-  ]
+  ],
+  "separation_note": "The app_path is the current functional application route inside the main repository. It is not yet a separately deployed project. Preserve landing_path for existing SEO URLs until independent deployments are verified."
 }
