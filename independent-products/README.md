@@ -9,6 +9,7 @@ The following product pages are prepared for separate hosting:
 - `profit-calculator/`
 - `chemistry-calculator/`
 - `gpa-calculator/`
+- `assignment-cover/`
 
 ## Hosting
 
@@ -23,6 +24,7 @@ Suggested root directories:
 - `independent-products/profit-calculator`
 - `independent-products/chemistry-calculator`
 - `independent-products/gpa-calculator`
+- `independent-products/assignment-cover`
 
 The GPA Calculator uses the existing Supabase project to load university grading scales. It therefore requires the existing public Supabase project URL/key and the GPA tables and read policies to remain available. No service-role key or private credential is included.
 
@@ -35,3 +37,5 @@ Use the owner-approved MalawiHub master logo without redrawing or altering it. T
 ## Current status
 
 These are source folders in the main repository. They are not separate GitHub repositories and are not yet live as separate Cloudflare Pages projects. The existing MalawiHub routes remain unchanged.
+
+The Assignment Cover Generator includes its cover templates, university logo artwork and Word document export. Basic cover creation is available on the product page. Premium account checks and payments remain on the main MalawiHub site.
