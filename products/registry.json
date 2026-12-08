@@ -25,6 +25,6 @@
     {"id":"smart-writer","name":"MalawiHub Smart Writer","path":"/tools/smart-writer/","group":"tools"},
     {"id":"business","name":"MalawiHub Business","path":"/business/","group":"business"},
     {"id":"studio","name":"MalawiHub Studio","path":"/video-studio/","group":"creative"},
-    {"id":"keyboard","name":"MalawiHub Keyboard","path":"/android-keyboard/","group":"technology"}
+    {"id":"keyboard","name":"MalawiHub Keyboard","path":"/download/","group":"technology"}
   ]
 }
