@@ -46,7 +46,8 @@
       "group": "tools",
       "landing_path": "/tools/gpa-calculator-malawi/",
       "app_path": "/tools/gpa/",
-      "status": "existing-app-route; extraction-pending"
+      "status": "export-ready; Supabase grading-scale integration required",
+      "export_path": "/independent-products/gpa-calculator/"
     },
     {
       "id": "grade",
@@ -64,7 +65,8 @@
       "group": "tools",
       "landing_path": "/tools/chemistry-calculator-malawi/",
       "app_path": "/tools/chemistry/",
-      "status": "existing-app-route; extraction-pending"
+      "status": "export-ready; standalone calculator",
+      "export_path": "/independent-products/chemistry-calculator/"
     },
     {
       "id": "percentage",
