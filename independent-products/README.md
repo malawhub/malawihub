@@ -1,31 +1,37 @@
-# MalawiHub independent product exports
+# MalawiHub product source folders
 
-These folders are **standalone static exports** prepared for independent hosting. Each product includes its own `index.html`, inline styling and inline calculator logic. They do not load MalawiHub root-level CSS, JavaScript, Supabase, analytics or other shared assets.
-
-## Export-ready products
+The following product pages are prepared for separate hosting:
 
 - `grade-calculator/`
 - `study-timetable/`
 - `currency-calculator/`
 - `percentage-calculator/`
 - `profit-calculator/`
+- `chemistry-calculator/`
+- `gpa-calculator/`
 
-## Deploy each as its own Cloudflare Pages project
+## Hosting
 
-For each product, create a separate Pages project connected to this GitHub repository and select the product folder as the **Root directory**. Use no build command and set the output directory to `/` (the selected root directory). Example root directories:
+Each folder contains an `index.html` entry page. To host one through Cloudflare Pages, connect the repository to a Pages project, select the required folder as the Root directory, use no build command and set the output directory to `/`.
+
+Suggested root directories:
 
 - `independent-products/grade-calculator`
 - `independent-products/study-timetable`
 - `independent-products/currency-calculator`
 - `independent-products/percentage-calculator`
 - `independent-products/profit-calculator`
+- `independent-products/chemistry-calculator`
+- `independent-products/gpa-calculator`
 
-Use a separate Pages project name for each product. A custom domain or subdomain can be attached later if the domain is owned and DNS is configured. Do not assume a custom domain exists.
+The GPA Calculator uses the existing Supabase project to load university grading scales. It therefore requires the existing public Supabase project URL/key and the GPA tables and read policies to remain available. No service-role key or private credential is included.
 
-## Important status
+A custom domain or subdomain can be attached after the domain is owned and its DNS is configured.
 
-These are export-ready source folders inside the main repository. They are **not yet separate GitHub repositories or separately deployed Cloudflare Pages projects**. Creating and configuring external Pages projects requires access to the Cloudflare account and an explicit deployment step. The original MalawiHub tool routes remain unchanged.
+## Brand asset
 
-## Shared brand
+Use the owner-approved MalawiHub master logo without redrawing or altering it. The exact approved source image still needs to be identified before adding it to these product folders.
 
-Use the approved MalawiHub master logo supplied by the owner. Do not redraw or alter the master logo. The logo asset itself has not been copied into these exports yet because the exact approved source file must be selected from the repository or supplied by the owner.
+## Current status
+
+These are source folders in the main repository. They are not separate GitHub repositories and are not yet live as separate Cloudflare Pages projects. The existing MalawiHub routes remain unchanged.
