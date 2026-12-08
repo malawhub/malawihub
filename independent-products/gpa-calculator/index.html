@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GPA Calculator - MalawiHub</title>
+<meta name="description" content="Calculate your GPA using university-specific grading scales on MalawiHub.">
+<meta name="robots" content="index,follow">
+
+<meta property="og:type" content="website">
+<meta property="og:title" content="GPA Calculator | MalawiHub">
+<meta property="og:description" content="Calculate your GPA using university-specific grading scales on MalawiHub.">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="GPA Calculator | MalawiHub">
+<meta name="twitter:description" content="Calculate your GPA using university-specific grading scales on MalawiHub.">
+
+<style>
+*{box-sizing:border-box}
+
+body{
+    margin:0;
+    font-family:Arial,sans-serif;
+    background:#f5f7fa;
+    color:#222;
+}
+
+header{
+    background:#111827;
+    color:white;
+    padding:16px 6%;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+.logo{
+    font-size:21px;
+    font-weight:bold;
+}
+
+header a{
+    color:white;
+    text-decoration:none;
+}
+
+.container{
+    max-width:800px;
+    margin:30px auto;
+    padding:20px;
+}
+
+.calculator{
+    background:white;
+    padding:25px;
+    border-radius:15px;
+    box-shadow:0 3px 15px rgba(0,0,0,.1);
+}
+
+h1{text-align:center}
+
+.description{
+    text-align:center;
+    color:#666;
+}
+
+.university-box{
+    margin:20px 0;
+}
+
+label{
+    display:block;
+    font-weight:bold;
+    margin-bottom:7px;
+}
+
+input,select{
+    width:100%;
+    padding:11px;
+    border:1px solid #ccc;
+    border-radius:7px;
+    background:white;
+}
+
+.status{
+    margin-top:10px;
+    padding:11px;
+    border-radius:8px;
+    font-size:14px;
+}
+
+.status.verified{
+    background:#dcfce7;
+    color:#166534;
+}
+
+.status.provisional{
+    background:#fef3c7;
+    color:#92400e;
+}
+
+.status.unverified{
+    background:#fee2e2;
+    color:#991b1b;
+}
+
+.course{
+    display:grid;
+    grid-template-columns:1fr 90px 1.3fr 40px;
+    gap:8px;
+    margin-bottom:10px;
+}
+
+button{
+    border:none;
+    background:#111827;
+    color:white;
+    padding:11px 18px;
+    border-radius:8px;
+    cursor:pointer;
+    margin-top:10px;
+}
+
+button:disabled{
+    opacity:.5;
+    cursor:not-allowed;
+}
+
+.remove{
+    background:#dc2626;
+    margin-top:0;
+}
+
+.actions{
+    text-align:center;
+    margin-top:15px;
+}
+
+.result{
+    margin-top:25px;
+    padding:20px;
+    background:#f3f4f6;
+    border-radius:10px;
+    text-align:center;
+}
+
+#gpa{
+    font-size:40px;
+    font-weight:bold;
+}
+
+#error{
+    display:none;
+    margin-top:15px;
+    padding:12px;
+    border-radius:8px;
+    background:#fee2e2;
+    color:#991b1b;
+}
+
+.loading{
+    color:#666;
+    font-size:14px;
+}
+
+@media(max-width:600px){
+    .course{
+        grid-template-columns:1fr 1fr;
+    }
+
+    .course select{
+        grid-column:span 1;
+    }
+
+    .remove{
+        grid-column:auto;
+    }
+
+    .container{
+        padding:12px;
+    }
+
+    .calculator{
+        padding:18px;
+    }
+}
+</style>
+<style>/* MalawiHub shared orientation layer for pages with their own styles */
+*{box-sizing:border-box}
+html,body{max-width:100%;overflow-x:hidden}
+img,video,canvas,iframe{max-width:100%}
+@media (orientation:landscape) and (max-width:900px){
+  body{min-width:0}
+  header{max-width:100%}
+  main,.container,.wrap,.app,.page,.content{max-width:100%;width:100%}
+  .grid,.cards,.tools-grid,.feature-grid,.form-grid,.columns,.row-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .card,.panel,.box,.section,.container{padding:clamp(12px,2vw,22px)}
+  h1{font-size:clamp(25px,5vw,40px)}
+  h2{font-size:clamp(21px,4vw,30px)}
+}
+@media (orientation:portrait) and (max-width:650px){
+  body{min-width:0}
+  .grid,.cards,.tools-grid,.feature-grid,.form-grid,.columns,.row-grid{grid-template-columns:1fr}
+  input,select,textarea,button{max-width:100%}
+}</style></head>
+
+<body>
+
+<header>
+    <div class="logo">🇲🇼 MalawiHub</div>
+    
+</header>
+
+<div class="container">
+
+<div class="calculator">
+
+<h1>📊 GPA Calculator</h1>
+
+<p class="description">
+Select your university, then enter your courses, credits and grades.
+</p>
+
+<div class="university-box">
+
+<label for="university">University</label>
+
+<select id="university" onchange="loadGradingScale()">
+    <option value="">Loading universities...</option>
+</select>
+
+<div id="scaleStatus" class="status" style="display:none;"></div>
+
+</div>
+
+<div id="error"></div>
+
+<div id="courses"></div>
+
+<div class="actions">
+
+<button id="addBtn" onclick="addCourse()" disabled>
++ Add Course
+</button>
+
+<button id="calculateBtn" onclick="calculateGPA()" disabled>
+Calculate GPA
+</button>
+
+</div>
+
+<div class="result" id="gpaResult" style="display:none;">
+
+<p>Your GPA</p>
+
+<div id="gpa">0.00</div>
+
+<p id="details">
+Select your university and enter your course information.
+</p>
+
+</div>
+
+</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>const MH_SUPABASE_URL="https://cdqrdovgdidzxmyygoee.supabase.co"; const MH_SUPABASE_KEY="sb_publishable_XHAK368Bg4dirFmtl229bQ_xzjCyqbv"; const supabaseClient=window.supabase.createClient(MH_SUPABASE_URL,MH_SUPABASE_KEY);</script>
+
+<script>
+
+let courseNumber = 0;
+let universities = [];
+let gradingScale = [];
+let selectedUniversity = null;
+
+const universitySelect =
+    document.getElementById("university");
+
+const scaleStatus =
+    document.getElementById("scaleStatus");
+
+const errorBox =
+    document.getElementById("error");
+
+const addBtn =
+    document.getElementById("addBtn");
+
+const calculateBtn =
+    document.getElementById("calculateBtn");
+const gpaResult =
+    document.getElementById("gpaResult");
+
+
+function showError(message){
+
+    errorBox.textContent = message;
+    errorBox.style.display = "block";
+
+}
+
+
+function hideError(){
+
+    errorBox.textContent = "";
+    errorBox.style.display = "none";
+
+}
+
+
+async function loadUniversities(){
+
+    hideError();
+
+    try{
+
+        const {data,error} =
+            await supabaseClient
+                .from("gpa_universities")
+                .select(`
+                    id,
+                    university_name,
+                    university_key,
+                    scale_max,
+                    scale_status,
+                    source_note
+                `)
+                .eq("active",true)
+                .order("university_name");
+
+        if(error) throw error;
+
+        universities = data || [];
+
+        universitySelect.innerHTML =
+            '<option value="">Select university</option>';
+
+        universities.forEach(university => {
+
+            const option =
+                document.createElement("option");
+
+            option.value = university.id;
+
+            option.textContent =
+                university.university_name;
+
+            universitySelect.appendChild(option);
+
+        });
+
+        if(!universities.length){
+
+            showError(
+                "No university grading scales are currently available."
+            );
+
+        }
+
+    }catch(error){
+
+        console.error(error);
+
+        universitySelect.innerHTML =
+            '<option value="">Unable to load universities</option>';
+
+        showError(
+            "Unable to load university grading scales. Please try again later."
+        );
+
+    }
+
+}
+
+
+async function loadGradingScale(){
+
+    hideError();
+
+    gradingScale = [];
+
+    selectedUniversity = null;
+
+    const universityId =
+        universitySelect.value;
+
+    addBtn.disabled = true;
+    calculateBtn.disabled = true;
+
+    document.getElementById("courses").innerHTML = "";
+
+    if(!universityId){
+
+        scaleStatus.style.display = "none";
+
+        document.getElementById("gpa").textContent = "0.00";
+
+        document.getElementById("details").textContent =
+            "Select your university and enter your course information.";
+
+        return;
+
+    }
+
+    selectedUniversity =
+        universities.find(
+            university =>
+                String(university.id) === String(universityId)
+        );
+
+    if(!selectedUniversity) return;
+
+    showScaleStatus(selectedUniversity);
+
+    try{
+
+        const {data,error} =
+            await supabaseClient
+                .from("gpa_grading_scales")
+                .select(`
+                    grade,
+                    min_mark,
+                    max_mark,
+                    grade_point,
+                    pass,
+                    sort_order,
+                    source_note
+                `)
+                .eq("university_id",universityId)
+                .eq("active",true)
+                .order("sort_order");
+
+        if(error) throw error;
+
+        gradingScale = data || [];
+
+        if(!gradingScale.length){
+
+            addBtn.style.display = "none";
+            calculateBtn.style.display = "none";
+            gpaResult.style.display = "none";
+
+            return;
+
+        }
+
+        addBtn.style.display = "";
+        calculateBtn.style.display = "";
+        gpaResult.style.display = "";
+
+        addBtn.disabled = false;
+        calculateBtn.disabled = false;
+
+        addCourse();
+        addCourse();
+        addCourse();
+
+    }catch(error){
+
+        console.error(error);
+
+        showError(
+            "Unable to load this university's grading scale."
+        );
+
+    }
+
+}
+
+
+function showScaleStatus(university){
+
+    scaleStatus.style.display = "block";
+
+    scaleStatus.className =
+        "status " + university.scale_status;
+
+    if(university.scale_status === "verified"){
+
+        scaleStatus.textContent =
+            "✓ Verified grading scale";
+
+    }else if(university.scale_status === "provisional"){
+
+        scaleStatus.textContent =
+            "⚠ Provisional grading scale — verify with your university before relying on the result.";
+
+    }else{
+
+        scaleStatus.textContent =
+            "⚠ GPA conversion unavailable. This university uses GPA, but MalawiHub has not yet obtained an official grade-point conversion table. We will not guess the conversion.";
+
+    }
+
+}
+
+
+function addCourse(){
+
+    if(!gradingScale.length) return;
+
+    courseNumber++;
+
+    const course =
+        document.createElement("div");
+
+    course.className = "course";
+
+    course.id =
+        "course-" + courseNumber;
+
+    let gradeOptions =
+        '<option value="">Grade</option>';
+
+    gradingScale.forEach((scale,index) => {
+
+        const min =
+            scale.min_mark !== null
+                ? scale.min_mark
+                : "";
+
+        const max =
+            scale.max_mark !== null
+                ? scale.max_mark
+                : "";
+
+        let range = "";
+
+        if(min !== "" && max !== ""){
+
+            range =
+                ` (${min}–${max})`;
+
+        }
+
+        gradeOptions += `
+            <option value="${index}">
+                ${escapeHtml(scale.grade)}${range} — ${Number(scale.grade_point).toFixed(2)}
+            </option>
+        `;
+
+    });
+
+    course.innerHTML = `
+
+        <input
+            type="text"
+            placeholder="Course name">
+
+        <input
+            type="number"
+            class="credit"
+            placeholder="Credits"
+            min="0.5"
+            step="0.5">
+
+        <select class="grade">
+            ${gradeOptions}
+        </select>
+
+        <button
+            class="remove"
+            onclick="removeCourse(${courseNumber})">
+            ×
+        </button>
+    `;
+
+    document
+        .getElementById("courses")
+        .appendChild(course);
+
+}
+
+
+function removeCourse(id){
+
+    const course =
+        document.getElementById("course-" + id);
+
+    if(course) course.remove();
+
+}
+
+
+function calculateGPA(){
+
+    if(!gradingScale.length){
+
+        showError(
+            "Please select a university with an available grading scale."
+        );
+
+        return;
+
+    }
+
+    hideError();
+
+    const credits =
+        document.querySelectorAll(".credit");
+
+    const grades =
+        document.querySelectorAll(".grade");
+
+    let qualityPoints = 0;
+    let totalCredits = 0;
+    let courseCount = 0;
+
+    for(let i = 0; i < credits.length; i++){
+
+        const credit =
+            parseFloat(credits[i].value);
+
+        const gradeIndex =
+            grades[i].value;
+
+        if(
+            !isNaN(credit) &&
+            credit > 0 &&
+            gradeIndex !== ""
+        ){
+
+            const scale =
+                gradingScale[Number(gradeIndex)];
+
+            if(!scale) continue;
+
+            qualityPoints +=
+                credit * Number(scale.grade_point);
+
+            totalCredits += credit;
+
+            courseCount++;
+
+        }
+
+    }
+
+    if(totalCredits <= 0){
+
+        document.getElementById("gpa").textContent =
+            "0.00";
+
+        document.getElementById("details").textContent =
+            "Enter valid credits and grades.";
+
+        return;
+
+    }
+
+    const gpa =
+        qualityPoints / totalCredits;
+
+    document.getElementById("gpa").textContent =
+        gpa.toFixed(2);
+
+    document.getElementById("details").textContent =
+        `${courseCount} course(s) • Total credits: ${totalCredits} • ${selectedUniversity.university_name}`;
+
+}
+
+
+function escapeHtml(value){
+
+    return String(value)
+        .replace(/&/g,"&amp;")
+        .replace(/</g,"&lt;")
+        .replace(/>/g,"&gt;")
+        .replace(/"/g,"&quot;")
+        .replace(/'/g,"&#039;");
+
+}
+
+
+loadUniversities();
+
+</script>
+
+
+</body>
+</html>
