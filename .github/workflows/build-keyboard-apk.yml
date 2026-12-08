@@ -1,4 +1,4 @@
-name: Build MalawiHub Smart Keyboard APK
+name: Build MalawiHub Keyboard APK
 
 on:
   workflow_dispatch:
@@ -26,14 +26,14 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - name: Build Smart Keyboard APK
+      - name: Build Keyboard APK
         working-directory: android-keyboard
         run: gradle :app:assembleDebug --no-daemon
       - name: Rename APK
-        run: cp android-keyboard/app/build/outputs/apk/debug/app-debug.apk malawihub-smart-keyboard.apk
-      - name: Upload Smart Keyboard APK
+        run: cp android-keyboard/app/build/outputs/apk/debug/app-debug.apk malawihub-keyboard.apk
+      - name: Upload Keyboard APK
         uses: actions/upload-artifact@v4
         with:
-          name: malawihub-smart-keyboard
-          path: malawihub-smart-keyboard.apk
+          name: malawihub-keyboard
+          path: malawihub-keyboard.apk
           if-no-files-found: error
