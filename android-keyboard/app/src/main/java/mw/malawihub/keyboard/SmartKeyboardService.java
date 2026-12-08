@@ -40,7 +40,7 @@ public class SmartKeyboardService extends InputMethodService {
  }
  private void letters(String s){LinearLayout r=row();for(char c:s.toCharArray()){String v=""+(shift?Character.toUpperCase(c):c);key(r,v,1,()->{put(v);if(shift){shift=false;build();}},false);}add(r,47);}
  private void math(){symbols("π √ ∛ ∞ ≠ ≈ ≤ ≥ ± ×");symbols("÷ − + = ^ % ∑ ∫ ∂ ∆");symbols("α β γ θ λ μ σ ω ° !");symbols("( ) [ ] { } | → ← ⌫");LinearLayout r=row();key(r,"ABC",1.2f,()->change("ABC"),false);key(r,"space",3.5f,()->put(" "),false);key(r,"↵",1.2f,this::enter,false);add(r,48);}
- private void symbols(String line){LinearLayout r=row();for(String s:line.split(" ")){key(r,s,1,()->{if(s.equals("⌫"))del();else put(s);},false);}add(r,46);}
+ private void symbols(String line){LinearLayout r=row();for(String s:line.split(" ")){key(r,s,1,()->{if(layout.equals("COMPUTER"))computerKey(s);else if(s.equals("⌫"))del();else put(s);},false);}add(r,46);}
  private void computer(){
   symbols("Esc F1 F2 F3 F4 F5 F6 F7 F8 F9 F10 F11 F12");
   symbols("` 1 2 3 4 5 6 7 8 9 0 - = ⌫");
@@ -48,6 +48,14 @@ public class SmartKeyboardService extends InputMethodService {
   symbols("Caps a s d f g h j k l ; ' ↵");
   symbols("Shift z x c v b n m , . / ↑");
   LinearLayout r=row();key(r,"Ctrl",1,()->{},false);key(r,"Alt",1,()->{},false);key(r,"Win",1,()->{},false);key(r,"space",3,()->put(" "),false);key(r,"←",1,()->move(-1),false);key(r,"↓",1,()->move(1),false);key(r,"→",1,()->move(1),false);add(r,46);
+ }
+ private void computerKey(String s){
+  if(s.equals("⌫")){del();return;}
+  if(s.equals("↵")){enter();return;}
+  if(s.equals("Tab")){put("\\t");return;}
+  if(s.equals("Backslash")){put(String.valueOf((char)92));return;}
+  if(s.length()==1){put(shift?s.toUpperCase():s);return;}
+  // Function and modifier keys are presented as computer controls; they do not type their labels.
  }
  private void put(String s){InputConnection ic=getCurrentInputConnection();if(ic!=null)ic.commitText(s,1);}
  private void del(){InputConnection ic=getCurrentInputConnection();if(ic==null)return;CharSequence s=ic.getSelectedText(0);if(s!=null&&s.length()>0)ic.commitText("",1);else ic.deleteSurroundingText(1,0);}
