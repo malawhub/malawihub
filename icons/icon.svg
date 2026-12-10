@@ -1,6 +1,20 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="112" fill="#087f3f"/>
-  <path d="M96 160h320v64H96zM96 256h320v64H96zM96 352h220v32H96z" fill="#fff" opacity=".98"/>
-  <circle cx="374" cy="368" r="58" fill="#ce1126"/>
-  <path d="M374 326l10 30h32l-26 19 10 31-26-19-26 19 10-31-26-19h32z" fill="#111"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="MalawiHub MH monogram">
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8b5700"/>
+      <stop offset=".22" stop-color="#f6cf58"/>
+      <stop offset=".48" stop-color="#fff2a6"/>
+      <stop offset=".72" stop-color="#d99512"/>
+      <stop offset="1" stop-color="#ffe78a"/>
+    </linearGradient>
+    <linearGradient id="edge" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff6bd"/>
+      <stop offset=".5" stop-color="#d99b1b"/>
+      <stop offset="1" stop-color="#8b5700"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="104" fill="#050505"/>
+  <circle cx="256" cy="256" r="190" fill="none" stroke="url(#gold)" stroke-width="10" stroke-linecap="round" stroke-dasharray="1010 190" transform="rotate(-42 256 256)"/>
+  <path d="M145 390V137l111 91 111-91v195h-57V257l-54 45-54-45v133z" fill="url(#gold)" stroke="url(#edge)" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M260 235h53v-98h57v252h-57v-88h-53v88h-57V235z" fill="url(#gold)" stroke="url(#edge)" stroke-width="5" stroke-linejoin="round"/>
 </svg>
