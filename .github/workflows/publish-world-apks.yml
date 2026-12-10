@@ -56,11 +56,34 @@ jobs:
           gh run download "$ID" --name malawihub-business-connector-apk --dir dist/connector
           cp dist/connector/app-debug.apk business-connector.apk
       - name: Download latest signed Main Hub APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
         run: |
-          curl -fsSL "https://github.com/malawhub/malawihub/releases/latest/download/app-release-signed.apk" -o main-hub.apk
-          test -s main-hub.apk
+          set -euo pipefail
+          TAG=$(gh release list --repo "$GITHUB_REPOSITORY" --limit 100 --json tagName,isDraft,isPrerelease,publishedAt --jq '[.[] | select(.tagName | startswith("main-hub-v")) | select(.isDraft == false and .isPrerelease == false)] | sort_by(.publishedAt) | last | .tagName')
+          test -n "$TAG"
+          mkdir -p dist/main-hub
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" \
+            --pattern app-release-signed.apk \
+            --pattern malawihub-main-hub.apk.sha256 \
+            --dir dist/main-hub
+          test -s dist/main-hub/app-release-signed.apk
+          test -s dist/main-hub/malawihub-main-hub.apk.sha256
+          EXPECTED=$(awk 'NR==1 {print $1}' dist/main-hub/malawihub-main-hub.apk.sha256)
+          ACTUAL=$(sha256sum dist/main-hub/app-release-signed.apk | awk '{print $1}')
+          test -n "$EXPECTED"
+          test "$EXPECTED" = "$ACTUAL"
+          cp dist/main-hub/app-release-signed.apk main-hub.apk
+          echo "Downloaded and checksum-verified Main Hub APK from $TAG"
       - name: Verify world APK pack
         run: |
+          set -euo pipefail
+          test -s main-hub.apk
+          test -s student.apk
+          test -s teacher.apk
+          test -s business-connector.apk
+          test -s malawihub-smart-keyboard.apk
           ls -lh main-hub.apk student.apk teacher.apk business-connector.apk malawihub-smart-keyboard.apk
       - name: Publish public world release
         env:
