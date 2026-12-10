@@ -2,6 +2,8 @@
     <application
         android:theme="@style/AppTheme"
         android:label="MalawiHub Keyboard"
+        android:icon="@drawable/malawihub_logo"
+        android:roundIcon="@drawable/malawihub_logo"
         android:allowBackup="false"
         android:supportsRtl="true">
         <activity android:name=".MainActivity" android:exported="true">
@@ -18,9 +20,7 @@
             <intent-filter>
                 <action android:name="android.view.InputMethod" />
             </intent-filter>
-            <meta-data
-                android:name="android.view.im"
-                android:resource="@xml/method" />
+            <meta-data android:name="android.view.im" android:resource="@xml/method" />
         </service>
     </application>
 </manifest>
