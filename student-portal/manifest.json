@@ -1,5 +1,5 @@
 {
-  "name": "MalawiHub Student Portal",
+  "name": "Student Portal",
   "short_name": "Student Portal",
   "id": "/student-portal/",
   "start_url": "/student-portal/",
@@ -8,7 +8,7 @@
   "orientation": "portrait",
   "theme_color": "#087f3f",
   "background_color": "#f5f7fb",
-  "description": "MalawiHub private student portal for registered learners.",
+  "description": "Private student portal for registered learners.",
   "icons": [
     {
       "src": "/icons/icon.svg",
