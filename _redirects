@@ -1,2 +1,5 @@
+# Serve the existing site icon for browsers and crawlers requesting the root favicon.
+/favicon.ico /icons/icon.svg 301
+
 # Send legacy teacher-room URLs directly to the actual classroom at the edge.
 /online-class/teacher-room.html /online-class/index.html#teacher 302
