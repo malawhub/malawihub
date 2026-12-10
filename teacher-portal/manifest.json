@@ -1,5 +1,5 @@
 {
-  "name": "MalawiHub Teacher Portal",
+  "name": "Teacher Portal",
   "short_name": "Teacher Portal",
   "id": "/teacher-portal/",
   "start_url": "/teacher-portal/",
@@ -8,7 +8,7 @@
   "orientation": "portrait",
   "theme_color": "#087f3f",
   "background_color": "#f5f7fb",
-  "description": "MalawiHub private teacher portal for registered teachers.",
+  "description": "Private teacher portal for registered teachers.",
   "icons": [
     {
       "src": "/icons/icon.svg",
