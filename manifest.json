@@ -8,8 +8,8 @@
   "display": "standalone",
   "display_override": ["window-controls-overlay", "standalone"],
   "orientation": "portrait",
-  "background_color": "#f7faf8",
-  "theme_color": "#087f3f",
+  "background_color": "#050505",
+  "theme_color": "#d9a52e",
   "lang": "en-MW",
   "categories": ["education", "productivity"],
   "icons": [{"src":"/icons/icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
