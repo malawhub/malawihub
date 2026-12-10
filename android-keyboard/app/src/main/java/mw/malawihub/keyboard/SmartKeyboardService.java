@@ -1,75 +1,34 @@
 package mw.malawihub.keyboard;
-import android.inputmethodservice.InputMethodService;
-import android.graphics.Color;
-import android.graphics.Typeface;
-import android.graphics.drawable.GradientDrawable;
-import android.view.Gravity;
-import android.view.View;
-import android.view.inputmethod.EditorInfo;
-import android.view.inputmethod.InputConnection;
-import android.widget.Button;
-import android.widget.LinearLayout;
-
-public class SmartKeyboardService extends InputMethodService {
- private LinearLayout root;
- private String layout="ABC";
- private boolean shift=false;
- @Override public View onCreateInputView(){
-  root=new LinearLayout(this); root.setOrientation(LinearLayout.VERTICAL); root.setPadding(5,5,5,5); root.setBackgroundColor(Color.rgb(25,25,29)); build(); return root;
- }
- private void build(){
-  root.removeAllViews();
-  LinearLayout t=row();
-  key(t,"ABC",1,()->change("ABC"),layout.equals("ABC")); key(t,"MATH",1,()->change("MATH"),layout.equals("MATH")); key(t,"CHEM",1,()->change("CHEM"),layout.equals("CHEM")); key(t,"COMPUTER",1.4f,()->change("COMPUTER"),layout.equals("COMPUTER")); add(t,40);
-  if(layout.equals("MATH")) math(); else if(layout.equals("CHEM")) chem(); else if(layout.equals("COMPUTER")) computer(); else abc();
- }
- private void change(String s){layout=s;shift=false;build();}
- private LinearLayout row(){LinearLayout r=new LinearLayout(this);r.setGravity(Gravity.CENTER);return r;}
- private void add(LinearLayout r,int h){LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,h);p.topMargin=2;root.addView(r,p);}
- private void key(LinearLayout r,String s,float w,Runnable a,boolean active){
-  Button b=new Button(this);b.setText(s);b.setTextSize(s.length()>3?9:14);b.setTypeface(Typeface.DEFAULT,Typeface.BOLD);b.setAllCaps(false);b.setMinWidth(0);b.setMinimumWidth(0);b.setPadding(1,0,1,0);b.setTextColor(active?Color.WHITE:Color.rgb(35,35,40));
-  GradientDrawable d=new GradientDrawable();d.setColor(active?Color.rgb(170,20,30):Color.rgb(245,245,248));d.setCornerRadius(8);b.setBackground(d);b.setOnClickListener(v->a.run());
-  LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,-1,w);p.setMargins(2,2,2,2);r.addView(b,p);
- }
- private void abc(){
-  letters("qwertyuiop");letters("asdfghjkl");
-  LinearLayout r=row();key(r,"⇧",1.3f,()->{shift=!shift;build();},false);
-  for(char c:"zxcvbnm".toCharArray()){String s=""+(shift?Character.toUpperCase(c):c);key(r,s,1,()->{put(s);if(shift){shift=false;build();}},false);}
-  key(r,"⌫",1.3f,this::del,false);add(r,47);
-  r=row();key(r,"?123",1.2f,()->change("MATH"),false);key(r,",",.8f,()->put(","),false);key(r,"space",4,()->put(" "),false);key(r,".",.8f,()->put("."),false);key(r,"↵",1.2f,this::enter,false);add(r,48);
- }
- private void letters(String s){LinearLayout r=row();for(char c:s.toCharArray()){String v=""+(shift?Character.toUpperCase(c):c);key(r,v,1,()->{put(v);if(shift){shift=false;build();}},false);}add(r,47);}
- private void math(){symbols("π √ ∛ ∞ ≠ ≈ ≤ ≥ ± ×");symbols("÷ − + = ^ % ∑ ∫ ∂ ∆");symbols("α β γ θ λ μ σ ω ° !");symbols("( ) [ ] { } | → ← ⌫");LinearLayout r=row();key(r,"ABC",1.2f,()->change("ABC"),false);key(r,"space",3.5f,()->put(" "),false);key(r,"↵",1.2f,this::enter,false);add(r,48);}
- private void symbols(String line){LinearLayout r=row();for(String s:line.split(" ")){key(r,s,1,()->{if(layout.equals("COMPUTER"))computerKey(s);else if(s.equals("⌫"))del();else put(s);},false);}add(r,46);}
- private void chem(){
-  symbols("H₂ O₂ N₂ H₂O CO₂ HCl NaCl NH₃ CH₄");
-  symbols("Na⁺ K⁺ Ca²⁺ Mg²⁺ Cl⁻ OH⁻ H⁺ NH₄⁺ SO₄²⁻");
-  symbols("NO₃⁻ CO₃²⁻ HCO₃⁻ PO₄³⁻ Fe²⁺ Fe³⁺ Cu²⁺ Zn²⁺");
-  symbols("→ ⇌ ⇄ ⇒ ⇐ ↑ ↓ Δ hv");
-  symbols("₀ ₁ ₂ ₃ ₄ ₅ ₆ ₇ ₈ ₉");
-  symbols("⁰ ¹ ² ³ ⁴ ⁺ ⁻ ± °C");
-  symbols("α β γ λ μ π ∑ ∆ ∞");
-  LinearLayout r=row();key(r,"ABC",1,()->change("ABC"),false);key(r,"MATH",1,()->change("MATH"),false);key(r,"space",2.5f,()->put(" "),false);key(r,"⌫",1,()->del(),false);key(r,"↵",1,()->enter(),false);add(r,46);
- }
- private void computer(){
-  symbols("Esc F1 F2 F3 F4 F5 F6 F7 F8 F9 F10 F11 F12");
-  symbols("` 1 2 3 4 5 6 7 8 9 0 - = ⌫");
-  symbols("Tab q w e r t y u i o p [ ] Backslash");
-  symbols("Caps a s d f g h j k l ; ' ↵");
-  symbols("Shift z x c v b n m , . / ↑");
-  LinearLayout r=row();key(r,"Ctrl",1,()->{},false);key(r,"Alt",1,()->{},false);key(r,"Win",1,()->{},false);key(r,"space",3,()->put(" "),false);key(r,"←",1,()->move(-1),false);key(r,"↓",1,()->move(1),false);key(r,"→",1,()->move(1),false);add(r,46);
- }
- private void computerKey(String s){
-  if(s.equals("⌫")){del();return;}
-  if(s.equals("↵")){enter();return;}
-  if(s.equals("Tab")){put(String.valueOf((char)9));return;}
-  if(s.equals("Backslash")){put(String.valueOf((char)92));return;}
-  if(s.length()==1){put(shift?s.toUpperCase():s);return;}
-  // Function and modifier keys are presented as computer controls; they do not type their labels.
- }
- private void put(String s){InputConnection ic=getCurrentInputConnection();if(ic!=null)ic.commitText(s,1);}
+import android.content.*;import android.graphics.*;import android.graphics.drawable.GradientDrawable;import android.inputmethodservice.InputMethodService;import android.provider.Settings;import android.view.*;import android.view.inputmethod.*;import android.widget.*;
+public class SmartKeyboardService extends InputMethodService{
+ private static final int RED=Color.rgb(174,38,53),KEY=Color.rgb(54,51,59),BG=Color.rgb(24,21,26);private LinearLayout root;private String mode="ABC";private boolean computer=false,shift=false,caps=false,ctrl=false,alt=false;
+ @Override public View onCreateInputView(){root=new LinearLayout(this);root.setOrientation(1);root.setPadding(dp(5),dp(5),dp(5),dp(5));root.setBackgroundColor(BG);build();return root;}
+ private int dp(int n){return (int)(n*getResources().getDisplayMetrics().density+.5f);}private GradientDrawable shape(int c){GradientDrawable d=new GradientDrawable();d.setColor(c);d.setCornerRadius(dp(13));return d;}
+ private LinearLayout row(){LinearLayout r=new LinearLayout(this);r.setGravity(Gravity.CENTER);return r;}private void finish(LinearLayout r,int h){LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,dp(h));p.topMargin=dp(2);root.addView(r,p);}
+ private boolean red(String s){return s.equals("⇧")||s.equals("⌫")||s.equals("space")||s.equals("↵")||s.equals("?123")||s.equals("⇄")||s.equals("📋")||s.equals("⚙");}
+ private void key(LinearLayout r,String s,float w,Runnable a,boolean active,int h){Button b=new Button(this);b.setText(s);b.setAllCaps(false);b.setTypeface(Typeface.DEFAULT,Typeface.BOLD);b.setTextSize(s.length()>5?11:15);b.setTextColor(-1);b.setMinWidth(0);b.setMinimumWidth(0);b.setPadding(dp(1),0,dp(1),0);b.setGravity(Gravity.CENTER);b.setBackground(shape(active||red(s)?RED:KEY));b.setOnClickListener(v->a.run());LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,dp(h),w);p.setMargins(dp(2),dp(2),dp(2),dp(2));r.addView(b,p);}
+ private void build(){if(root==null)return;root.removeAllViews();if(computer){buildComputer();return;}LinearLayout t=row();String[] tabs={"ABC","Σ Math","Chem","Symbols","123"};for(String x:tabs){String m=x.equals("Σ Math")?"Math":x;key(t,x,1,()->{mode=m;build();},mode.equals(m),48);}finish(t,50);
+ if(mode.equals("Math"))buildMath();else if(mode.equals("Chem"))buildChem();else if(mode.equals("Symbols"))buildSymbols();else if(mode.equals("123"))buildNumbers();else buildAbc();
+ LinearLayout tools=row();key(tools,"📋",1.2f,this::paste,false,54);key(tools,"⚙",1.2f,this::settings,false,54);key(tools,"Chem",1.2f,()->{mode="Chem";build();},mode.equals("Chem"),54);key(tools,"Symbols",1.2f,()->{mode="Symbols";build();},mode.equals("Symbols"),54);key(tools,"⇄",.8f,()->{computer=true;build();},false,54);finish(tools,56);}
+ private void letters(String s,int h){LinearLayout r=row();for(int i=0;i<s.length();i++){String c=""+s.charAt(i);key(r,(shift||caps)?c.toUpperCase():c,1,()->{type((shift||caps)?c.toUpperCase():c);if(shift&&!caps){shift=false;build();}},false,h);}finish(r,h+4);}
+ private void keys(String[] a,int h){LinearLayout r=row();for(String s:a)key(r,s,1,()->{if(s.equals("⌫"))del();else if(s.equals("↵"))enter();else type(s);},false,h);finish(r,h+4);}
+ private void buildAbc(){keys(new String[]{"1","2","3","4","5","6","7","8","9","0"},52);letters("qwertyuiop",62);letters("asdfghjkl",62);LinearLayout r=row();key(r,"⇧",1.25f,()->{shift=!shift;if(caps)caps=false;build();},shift||caps,62);for(String s:new String[]{"z","x","c","v","b","n","m"})key(r,(shift||caps)?s.toUpperCase():s,1,()->{type((shift||caps)?s.toUpperCase():s);if(shift&&!caps){shift=false;build();}},false,62);key(r,"⌫",1.25f,this::del,false,62);finish(r,64);
+ LinearLayout b=row();key(b,"⇄",1,()->{computer=true;build();},false,62);key(b,"?123",1.1f,()->{mode="123";build();},false,62);key(b,",",.75f,()->type(","),false,62);key(b,"space",4.2f,()->type(" "),false,62);key(b,".",.75f,()->type("."),false,62);key(b,"↵",1.2f,this::enter,false,62);finish(b,64);}
+ private void buildMath(){keys(new String[]{"1","2","3","4","5","6","7","8","9","0"},50);keys(new String[]{"π","√","∛","∞","≠","≈","≤","≥","±","×"},50);keys(new String[]{"÷","−","+","=","^","%","∑","∫","∂","∆"},50);keys(new String[]{"α","β","γ","δ","θ","λ","μ","σ","ω","Ω"},50);keys(new String[]{"⁰","¹","²","³","⁴","⁵","⁶","⁷","⁸","⁹"},50);}
+ private void buildChem(){keys(new String[]{"H₂","O₂","N₂","H₂O","CO₂","HCl","NaCl","NH₃","CH₄"},50);keys(new String[]{"Na⁺","K⁺","Ca²⁺","Mg²⁺","Cl⁻","OH⁻","H⁺","NH₄⁺"},50);keys(new String[]{"NO₃⁻","CO₃²⁻","HCO₃⁻","PO₄³⁻","Fe²⁺","Fe³⁺","Cu²⁺","Zn²⁺"},50);keys(new String[]{"→","⇌","⇄","⇒","⇐","↑","↓","Δ","hv"},50);keys(new String[]{"₀","₁","₂","₃","₄","₅","₆","₇","₈","₉"},50);keys(new String[]{"⁰","¹","²","³","⁴","⁵","⁺","⁻","°C","⌫"},50);}
+ private void buildSymbols(){keys(new String[]{"!","@","#","$","%","&","*","(",")","_"},50);keys(new String[]{"-","+","=","/","\\","|","[","]","{","}"},50);keys(new String[]{"<",">","?",";",":","'","quote","~","§","⌫"},50);keys(new String[]{"©","®","™","€","£","¥","¢","§","¶","°"},50);}
+ private void buildNumbers(){keys(new String[]{"1","2","3","4","5","6","7","8","9","0"},62);keys(new String[]{"@","#","$","%","&","-","+","(",")","/"},62);keys(new String[]{"*","doublequote","' ",":",";","!","?","⌫"},62);}
+ private void buildComputer(){LinearLayout t=row();key(t,"⇄ Mobile",1.3f,()->{computer=false;mode="ABC";build();},false,42);for(String s:new String[]{"ABC","Math","Chem","Symbols"})key(t,s,1,()->{mode=s;build();},false,42);finish(t,44);
+ comp(new String[]{"Esc","F1","F2","F3","F4","F5","F6","F7","F8","F9","F10","F11","F12"},40);comp(new String[]{"~","1","2","3","4","5","6","7","8","9","0","-","=","⌫"},44);comp(new String[]{"Tab","q","w","e","r","t","y","u","i","o","p","[","]"},46);comp(new String[]{"Caps","a","s","d","f","g","h","j","k","l",";","'","↵"},46);comp(new String[]{"⇧","z","x","c","v","b","n","m",",",".","/","↑"},46);
+ LinearLayout b=row();key(b,"Ctrl",1,()->{ctrl=!ctrl;build();},ctrl,48);key(b,"Alt",1,()->{alt=!alt;build();},alt,48);key(b,"Win",1,()->send(KeyEvent.KEYCODE_META_LEFT),false,48);key(b,"space",3,()->type(" "),false,48);key(b,"←",1,()->send(KeyEvent.KEYCODE_DPAD_LEFT),false,48);key(b,"↓",1,()->send(KeyEvent.KEYCODE_DPAD_DOWN),false,48);key(b,"↑",1,()->send(KeyEvent.KEYCODE_DPAD_UP),false,48);key(b,"→",1,()->send(KeyEvent.KEYCODE_DPAD_RIGHT),false,48);finish(b,50);}
+ private void comp(String[] a,int h){LinearLayout r=row();for(String s:a)key(r,s,s.length()>1?1.25f:1,()->press(s),false,h);finish(r,h+2);}
+ private void press(String s){if(s.equals("⌫")){del();return;}if(s.equals("↵")){enter();return;}if(s.equals("⇧")){shift=!shift;build();return;}if(s.equals("Caps")){caps=!caps;build();return;}if(s.equals("Tab")){send(KeyEvent.KEYCODE_TAB);return;}if(s.equals("Esc")){send(KeyEvent.KEYCODE_ESCAPE);return;}if(s.matches("F([1-9]|1[0-2])")){send(KeyEvent.KEYCODE_F1+Integer.parseInt(s.substring(1))-1);return;}if(s.equals("↑")){send(KeyEvent.KEYCODE_DPAD_UP);return;}if(s.equals("quote")){type("\"");return;}if(s.equals("doublequote")){type("\"");return;}if(s.length()==1)type((shift||caps)?s.toUpperCase():s);}
+ private void type(String s){InputConnection ic=getCurrentInputConnection();if(ic==null)return;if(ctrl||alt){int c=keyCode(s);if(c!=0){int m=(ctrl?KeyEvent.META_CTRL_ON:0)|(alt?KeyEvent.META_ALT_ON:0);ic.sendKeyEvent(new KeyEvent(0,0,KeyEvent.ACTION_DOWN,c,0,m));ic.sendKeyEvent(new KeyEvent(0,0,KeyEvent.ACTION_UP,c,0,m));}ctrl=false;alt=false;build();return;}ic.commitText(s,1);}
+ private int keyCode(String s){if(s.length()!=1)return 0;char c=Character.toLowerCase(s.charAt(0));if(c>='a'&&c<='z')return KeyEvent.KEYCODE_A+c-'a';if(c>='0'&&c<='9')return KeyEvent.KEYCODE_0+c-'0';return 0;}
+ private void send(int c){InputConnection ic=getCurrentInputConnection();if(ic!=null){ic.sendKeyEvent(new KeyEvent(0,c));ic.sendKeyEvent(new KeyEvent(1,c));}}
  private void del(){InputConnection ic=getCurrentInputConnection();if(ic==null)return;CharSequence s=ic.getSelectedText(0);if(s!=null&&s.length()>0)ic.commitText("",1);else ic.deleteSurroundingText(1,0);}
- private void move(int d){InputConnection ic=getCurrentInputConnection();if(ic!=null)ic.sendKeyEvent(new android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN,d<0?android.view.KeyEvent.KEYCODE_DPAD_LEFT:android.view.KeyEvent.KEYCODE_DPAD_RIGHT));}
- private void enter(){InputConnection ic=getCurrentInputConnection();if(ic==null)return;EditorInfo e=getCurrentInputEditorInfo();int a=e==null?EditorInfo.IME_ACTION_NONE:e.imeOptions&EditorInfo.IME_MASK_ACTION;if(a!=EditorInfo.IME_ACTION_NONE&&a!=EditorInfo.IME_ACTION_UNSPECIFIED)ic.performEditorAction(a);else ic.commitText("\n",1);shift=false;build();}
- @Override public void onStartInput(EditorInfo a,boolean restarting){super.onStartInput(a,restarting);shift=false;}
+ private void enter(){InputConnection ic=getCurrentInputConnection();if(ic==null)return;EditorInfo e=getCurrentInputEditorInfo();int a=e==null?EditorInfo.IME_ACTION_NONE:e.imeOptions&EditorInfo.IME_MASK_ACTION;if(a!=EditorInfo.IME_ACTION_NONE&&a!=EditorInfo.IME_ACTION_UNSPECIFIED)ic.performEditorAction(a);else ic.commitText("\n",1);}
+ private void paste(){try{ClipboardManager c=(ClipboardManager)getSystemService(Context.CLIPBOARD_SERVICE);if(c!=null&&c.hasPrimaryClip()){ClipData d=c.getPrimaryClip();if(d!=null&&d.getItemCount()>0){CharSequence s=d.getItemAt(0).coerceToText(this);if(s!=null)type(s.toString());}}}catch(Exception ignored){}}
+ private void settings(){try{Intent i=new Intent(Settings.ACTION_INPUT_METHOD_SETTINGS);i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);startActivity(i);}catch(Exception ignored){}}
+ @Override public void onStartInput(EditorInfo a,boolean restarting){super.onStartInput(a,restarting);shift=false;caps=false;ctrl=false;alt=false;}
 }
