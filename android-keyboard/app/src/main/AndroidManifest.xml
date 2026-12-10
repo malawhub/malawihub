@@ -1,7 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application
         android:theme="@style/AppTheme"
-        android:label="MalawiHub Keyboard"
+        android:label="Keyboard"
         android:icon="@drawable/malawihub_logo"
         android:roundIcon="@drawable/malawihub_logo"
         android:allowBackup="false"
@@ -14,7 +14,7 @@
         </activity>
         <service
             android:name=".SmartKeyboardService"
-            android:label="MalawiHub Keyboard"
+            android:label="Keyboard"
             android:permission="android.permission.BIND_INPUT_METHOD"
             android:exported="true">
             <intent-filter>
