@@ -1,70 +1,154 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta name="google-site-verification" content="DQK08sxMgdQlPc9QnB1PSSoh7-jd6yZNejMiHfaWGTo">
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MalawiHub | Digital Products and Services</title>
-<meta name="description" content="Explore MalawiHub products: learning resources, online classes, calculators, business services and creative tools.">
-<meta name="keywords" content="MalawiHub, Malawi learning resources, online class, GPA calculator, student tools, business tools, digital products">
-<meta name="robots" content="index, follow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MalawiHub | Learn. Calculate. Prepare. Connect.</title>
+<meta name="description" content="Explore MalawiHub learning resources, calculators, online classes, business services and useful digital products.">
+<meta name="keywords" content="MalawiHub, Malawi learning resources, online class, GPA calculator, student tools, business tools">
+<meta name="robots" content="index,follow">
 <link rel="canonical" href="https://malawihub.pages.dev/">
-<meta property="og:title" content="MalawiHub | Digital Products and Services">
-<meta property="og:description" content="Explore learning, classroom, business and creative products from MalawiHub.">
+<meta property="og:title" content="MalawiHub | Learn. Calculate. Prepare. Connect.">
+<meta property="og:description" content="Learning resources, tools, calculators and digital services in one place.">
 <meta property="og:url" content="https://malawihub.pages.dev/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="MalawiHub">
 <meta name="theme-color" content="#111827">
 <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+<link rel="manifest" href="/manifest.json">
 <style>
-:root{--red:#c62828;--ink:#151923;--muted:#667085;--line:#e5e7eb;--bg:#f6f7f9}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,Segoe UI,sans-serif}
-header{background:#111827;color:#fff;padding:18px max(20px,calc((100% - 1120px)/2));display:flex;align-items:center;justify-content:space-between;gap:16px}
-.brand{font-size:23px;font-weight:850;letter-spacing:-.6px;color:#fff;text-decoration:none}.brand b{color:#ef4444}
-header a:last-child{color:#fff;text-decoration:none;font-weight:700}
-.wrap{max-width:1120px;margin:auto;padding:34px 20px 60px}
-.hero{background:linear-gradient(125deg,#171923,#29212a 65%,#531d28);color:#fff;padding:40px;border-radius:24px;margin-bottom:30px}
-.eyebrow{color:#ffb4b4;font-size:12px;font-weight:800;letter-spacing:1.8px}
-.hero h1{font-size:clamp(34px,5vw,54px);line-height:1.08;margin:10px 0}
-.hero p{max-width:720px;color:#e5e7eb;margin:0}
-.section{margin:30px 0}.section h2{font-size:23px;margin:0 0 14px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
-.card{display:block;background:#fff;border:1px solid var(--line);border-radius:17px;padding:20px;text-decoration:none;color:inherit;transition:transform .16s,border-color .16s}
-.card:hover{transform:translateY(-3px);border-color:#d48b8b}
-.icon{font-size:28px}.card h3{margin:8px 0 5px;font-size:18px}.card p{margin:0;color:var(--muted);font-size:14px}
-.go{display:inline-block;color:var(--red);font-weight:800;margin-top:14px;font-size:14px}
-footer{text-align:center;color:var(--muted);padding:25px;border-top:1px solid var(--line)}
-@media(max-width:560px){header{padding:15px 18px}.hero{padding:27px 22px}.wrap{padding:22px 14px 42px}}
+:root{--navy:#111827;--blue:#1769aa;--ink:#172033;--muted:#5b6472;--line:#e7edf5;--bg:#f4f7fb;--white:#fff}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:90px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Arial,system-ui,sans-serif}
+a{color:inherit}
+header{position:sticky;top:0;z-index:20;background:var(--navy);color:#fff;min-height:72px;padding:12px max(18px,calc((100% - 1160px)/2));display:flex;align-items:center;justify-content:space-between;gap:22px;box-shadow:0 2px 12px #0002}
+.brand{display:flex;align-items:center;gap:11px;text-decoration:none;font-size:22px;font-weight:800;white-space:nowrap}
+.brand img{width:43px;height:43px;display:block;border-radius:11px}
+nav{display:flex;align-items:center;gap:9px}
+nav a{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;color:#fff;text-decoration:none;font-size:21px;transition:background .18s,transform .18s}
+nav a:hover,nav a:focus-visible{background:#ffffff1c;transform:translateY(-1px);outline:2px solid #9ac8f3;outline-offset:2px}
+nav a span{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.wrap{max-width:1160px;margin:auto;padding:0 20px 50px}
+.hero{text-align:center;padding:76px 20px 68px;background:linear-gradient(135deg,#fff,#eef5ff);border-bottom:1px solid #e8eff8}
+.hero-inner{max-width:780px;margin:auto}
+.hero-mark{width:70px;height:70px;object-fit:contain;border-radius:18px;margin-bottom:15px;box-shadow:0 6px 22px #17203314}
+.eyebrow{color:var(--blue);font-size:12px;font-weight:800;letter-spacing:1.7px;text-transform:uppercase}
+.hero h1{font-size:clamp(36px,5vw,52px);line-height:1.13;margin:10px 0 16px;letter-spacing:-1.2px}
+.hero h1 span{color:var(--blue)}
+.hero p{max-width:680px;margin:0 auto;color:var(--muted);font-size:17px}
+.hero-actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:25px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;background:var(--blue);color:#fff;text-decoration:none;border:0;border-radius:10px;padding:12px 21px;font-weight:700}
+.btn.secondary{background:var(--navy)}
+.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:26px auto 0;max-width:850px}
+.quick a{background:#ffffffc9;border:1px solid #e4ebf4;border-radius:13px;padding:12px 8px;text-decoration:none;font-size:13px;color:#344054}
+.quick b{display:block;font-size:23px;margin-bottom:2px}
+.section{padding:46px 0 8px}
+.section-head{text-align:center;margin:0 auto 25px;max-width:700px}
+.section-head .symbol{font-size:27px}
+.section h2{font-size:27px;margin:5px 0 7px}
+.section-head p{color:var(--muted);margin:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(225px,1fr));gap:18px}
+.card{background:var(--white);padding:23px 20px;border-radius:16px;border:1px solid var(--line);box-shadow:0 4px 15px #1720330b;text-align:center;text-decoration:none;display:flex;flex-direction:column;align-items:center;min-height:210px;transition:transform .18s,box-shadow .18s,border-color .18s}
+.card:hover{transform:translateY(-4px);box-shadow:0 9px 24px #17203316;border-color:#c9d9ed}
+.card .icon{font-size:38px;line-height:1.2;margin-bottom:12px}
+.card h3{font-size:18px;margin:0 0 7px}
+.card p{font-size:14px;color:#687385;margin:0;max-width:300px}
+.card .open{margin-top:auto;padding-top:15px;color:var(--blue);font-weight:800;font-size:13px}
+#resources{background:#fff;width:100vw;margin:38px 0 0 calc(50% - 50vw);padding:44px max(20px,calc((100vw - 1120px)/2)) 48px}
+.cta{margin:42px 0 0;padding:38px 20px;text-align:center;background:linear-gradient(135deg,#fff,#eef5ff);border:1px solid var(--line);border-radius:18px}
+.cta h2{margin:0 0 8px}.cta p{color:var(--muted);margin:0 0 18px}
+footer{text-align:center;background:var(--navy);color:#d8dee9;padding:27px 16px;margin-top:45px;font-size:14px}
+footer a{color:#fff}
+@media(max-width:680px){
+ header{min-height:64px;padding:9px 13px;gap:8px}.brand{font-size:19px;gap:8px}.brand img{width:38px;height:38px}
+ nav{gap:2px}nav a{width:36px;height:38px;font-size:19px;border-radius:10px}
+ .wrap{padding:0 14px 38px}.hero{padding:55px 16px 48px}.hero p{font-size:15px}
+ .quick{grid-template-columns:repeat(4,1fr);gap:7px}.quick a{font-size:11px;padding:10px 3px}.quick b{font-size:21px}
+ .section{padding-top:36px}.section h2{font-size:23px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+ .card{padding:18px 12px;min-height:195px}.card h3{font-size:15px}.card p{font-size:12px}.card .icon{font-size:32px}
+ #resources{margin-left:-14px;margin-right:-14px;padding:36px 14px}
+}
+@media(max-width:390px){.brand{font-size:17px}nav a{width:32px;font-size:18px}.grid{grid-template-columns:1fr 1fr}.hero h1{font-size:34px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important}}
 </style>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Organization","name":"MalawiHub","url":"https://malawihub.pages.dev/","description":"Digital learning, productivity, business and creative products from MalawiHub.","areaServed":"Worldwide"}
 </script>
 </head>
 <body>
-<header><a class="brand" href="/">MalawiHub<b>.</b></a><a href="/products/">Explore products ↗</a></header>
+<header>
+<a class="brand" href="/" aria-label="MalawiHub home"><img src="/icons/icon.svg" alt=""><span>MalawiHub</span></a>
+<nav aria-label="Main navigation">
+<a href="/products/" aria-label="Products" title="Products"><span>Products</span>▦</a>
+<a href="/resources/" aria-label="Learning resources" title="Learning resources"><span>Learning resources</span>📚</a>
+<a href="/tools/" aria-label="Tools and calculators" title="Tools and calculators"><span>Tools and calculators</span>🧮</a>
+<a href="/papers/" aria-label="Past papers" title="Past papers"><span>Past papers</span>📄</a>
+<a href="/online-class/portal.html" aria-label="Online Class" title="Online Class"><span>Online Class</span>🎥</a>
+<a href="/download/" aria-label="Downloads" title="Downloads"><span>Downloads</span>⬇</a>
+</nav>
+</header>
+<section class="hero">
+<div class="hero-inner">
+<img class="hero-mark" src="/icons/icon.svg" alt="MalawiHub emblem">
+<div class="eyebrow">Learning · Tools · Digital services</div>
+<h1>Learn smarter.<br><span>Prepare better.</span></h1>
+<p>Useful learning resources, calculators, online classes and digital services — brought together in one simple MalawiHub.</p>
+<div class="hero-actions"><a class="btn" href="/products/">▦ Explore products</a><a class="btn secondary" href="/online-class/portal.html">▶ Join a class</a></div>
+<div class="quick" aria-label="Quick access">
+<a href="/resources/secondary/notes/"><b>🏫</b>Secondary</a>
+<a href="/resources/university/"><b>🎓</b>University</a>
+<a href="/tools/"><b>🧮</b>Calculators</a>
+<a href="/papers/"><b>📄</b>Past papers</a>
+</div>
+</div>
+</section>
 <main class="wrap">
-<section class="hero"><div class="eyebrow">THE MALAWIHUB PRODUCT FAMILY</div><h1>One name.<br>Many useful products.</h1><p>Explore MalawiHub learning resources, online classroom services, calculators, business solutions and creative tools. Choose a product below to open it.</p></section>
-<section class="section"><h2>Learning products</h2><div class="grid">
-<a class="card" href="/resources/secondary/notes/"><div class="icon">🏫</div><h3>MalawiHub Secondary School Notes</h3><p>Browse notes organised by subject and Form 1–4.</p><span class="go">Open Secondary Notes →</span></a>
-<a class="card" href="/resources/university/"><div class="icon">🎓</div><h3>MalawiHub University Notes</h3><p>Browse university notes by subject and note title.</p><span class="go">Open University Notes →</span></a>
-<a class="card" href="/online-class/portal.html"><div class="icon">🎥</div><h3>MalawiHub Online Class</h3><p>One online classroom service with teacher and student access.</p><span class="go">Open Online Class →</span></a>
-<a class="card" href="/ai-class/"><div class="icon">🤖</div><h3>MalawiHub AI Class</h3><p>Academic question and learning assistant.</p><span class="go">Open AI Class →</span></a>
-</div></section>
-<section class="section"><h2>Calculators and study tools</h2><div class="grid">
-<a class="card" href="/tools/gpa/"><div class="icon">📊</div><h3>MalawiHub GPA Calculator</h3><p>Calculate grade point averages.</p><span class="go">Open calculator →</span></a>
-<a class="card" href="/tools/grade/"><div class="icon">🧮</div><h3>MalawiHub Grade Calculator</h3><p>Work out grades from assessment marks.</p><span class="go">Open calculator →</span></a>
-<a class="card" href="/tools/chemistry/"><div class="icon">⚗️</div><h3>MalawiHub Chemistry Calculator</h3><p>Dedicated chemistry calculations.</p><span class="go">Open calculator →</span></a>
-<a class="card" href="/tools/percentage/"><div class="icon">％</div><h3>MalawiHub Percentage Calculator</h3><p>Calculate percentages and changes.</p><span class="go">Open calculator →</span></a>
-<a class="card" href="/tools/currency/"><div class="icon">💱</div><h3>MalawiHub Currency Calculator</h3><p>Currency conversion tool.</p><span class="go">Open calculator →</span></a>
-<a class="card" href="/tools/profit/"><div class="icon">📈</div><h3>MalawiHub Profit Calculator</h3><p>Calculate costs, revenue and profit.</p><span class="go">Open calculator →</span></a>
-<a class="card" href="/tools/timetable/"><div class="icon">🗓️</div><h3>MalawiHub Timetable</h3><p>Build a personal study timetable.</p><span class="go">Open timetable →</span></a>
-<a class="card" href="/tools/assignment/"><div class="icon">📝</div><h3>MalawiHub Assignment Cover</h3><p>Create an academic assignment cover page.</p><span class="go">Open tool →</span></a>
-<a class="card" href="/tools/smart-writer/"><div class="icon">✍️</div><h3>MalawiHub Smart Writer</h3><p>Writing support in a dedicated workspace.</p><span class="go">Open Smart Writer →</span></a>
-</div></section>
-<section class="section"><h2>Business and creative products</h2><div class="grid">
-<a class="card" href="/business/about.html"><div class="icon">💼</div><h3>MalawiHub Business</h3><p>Business Connector and private transaction dashboards.</p><span class="go">Open Business →</span></a>
-<a class="card" href="https://github.com/malawhub/malawihub/releases/download/malawihub-world-v1.0.18/malawihub-smart-keyboard.apk"><div class="icon">⌨️</div><h3>MalawiHub Keyboard</h3><p>Dedicated keyboard product.</p><span class="go">Open Keyboard →</span></a>
-<a class="card" href="/download/"><div class="icon">📲</div><h3>MalawiHub Apps</h3><p>Browse available Android app downloads.</p><span class="go">Browse apps →</span></a>
-</div></section>
+<section class="section" id="learning">
+<div class="section-head"><div class="symbol">🎓</div><div class="eyebrow">LEARNING</div><h2>Learn beyond the classroom</h2><p>Find study materials and access online learning services.</p></div>
+<div class="grid">
+<a class="card" href="/resources/secondary/notes/"><div class="icon">🏫</div><h3>Secondary School Notes</h3><p>Browse subjects and Forms 1–4.</p><span class="open">Open ↗</span></a>
+<a class="card" href="/resources/university/"><div class="icon">🎓</div><h3>University Notes</h3><p>Browse notes by subject and title.</p><span class="open">Open ↗</span></a>
+<a class="card" href="/papers/"><div class="icon">📄</div><h3>Past Papers</h3><p>Find examination and revision materials.</p><span class="open">Open ↗</span></a>
+<a class="card" href="/online-class/portal.html"><div class="icon">🎥</div><h3>Online Class</h3><p>Teacher-led learning with student access.</p><span class="open">Open ↗</span></a>
+<a class="card" href="/ai-class/"><div class="icon">🤖</div><h3>AI Class</h3><p>Academic questions and learning support.</p><span class="open">Open ↗</span></a>
+<a class="card" href="/video-studio/"><div class="icon">🎬</div><h3>Video Lesson Studio</h3><p>Create visual lessons and learning videos.</p><span class="open">Open ↗</span></a>
+</div>
+</section>
+<section class="section" id="tools">
+<div class="section-head"><div class="symbol">🧮</div><div class="eyebrow">STUDY & PRODUCTIVITY</div><h2>Tools that make work easier</h2><p>Quick access to calculators and everyday student tools.</p></div>
+<div class="grid">
+<a class="card" href="/tools/gpa/"><div class="icon">📊</div><h3>GPA Calculator</h3><p>Calculate grade point averages.</p><span class="open">Open ↗</span></a>
+<a class="card" href="/tools/grade/"><div class="icon">🧮</div><h3>Grade Calculator</h3><p>Work out grades from assessment marks.</p><span class="open">Open ↗</span></a>
+<a class="card" href="/tools/chemistry/"><div class="icon">⚗️</div><h3>Chemistry Calculator</h3><p>Dedicated chemistry calculations.</p><span class="open">Open ↗</span></a>
+<a class="card" href="/tools/percentage/"><div class="icon">％</div><h3>Percentage Calculator</h3><p>Calculate percentages and changes.</p><span class="open">Open ↗</span></a>
+<a class="card" href="/tools/currency/"><div class="icon">💱</div><h3>Currency Calculator</h3><p>Convert between currencies.</p><span class="open">Open ↗</span></a>
+<a class="card" href="/tools/profit/"><div class="icon">📈</div><h3>Profit Calculator</h3><p>Calculate costs, revenue and profit.</p><span class="open">Open ↗</span></a>
+<a class="card" href="/tools/timetable/"><div class="icon">🗓️</div><h3>Study Timetable</h3><p>Build a personal study schedule.</p><span class="open">Open ↗</span></a>
+<a class="card" href="/tools/assignment/"><div class="icon">📝</div><h3>Assignment Cover</h3><p>Create an academic cover page.</p><span class="open">Open ↗</span></a>
+<a class="card" href="/tools/smart-writer/"><div class="icon">✍️</div><h3>Smart Writer</h3><p>Writing support in a dedicated workspace.</p><span class="open">Open ↗</span></a>
+</div>
+</section>
+<section class="section" id="portals">
+<div class="section-head"><div class="symbol">🧭</div><div class="eyebrow">PORTALS & SERVICES</div><h2>Your digital workspace</h2><p>Access the right service without changing how its individual product works.</p></div>
+<div class="grid">
+<a class="card" href="/student-portal/"><div class="icon">👨‍🎓</div><h3>Student Portal</h3><p>Student access and learning workspace.</p><span class="open">Open ↗</span></a>
+<a class="card" href="/teacher-portal/"><div class="icon">👩‍🏫</div><h3>Teacher Portal</h3><p>Teacher tools and classroom management.</p><span class="open">Open ↗</span></a>
+<a class="card" href="/business/"><div class="icon">💼</div><h3>Business</h3><p>Business services and connector information.</p><span class="open">Open ↗</span></a>
+<a class="card" href="/premium/"><div class="icon">👑</div><h3>Premium</h3><p>Explore premium access and plans.</p><span class="open">Open ↗</span></a>
+<a class="card" href="/download/"><div class="icon">📲</div><h3>Android Apps</h3><p>Browse available application downloads.</p><span class="open">Open ↗</span></a>
+<a class="card" href="https://github.com/malawhub/malawihub/releases"><div class="icon">⌨️</div><h3>MalawiHub Keyboard</h3><p>Get the independent keyboard release.</p><span class="open">Releases ↗</span></a>
+</div>
+</section>
+<section class="cta">
+<h2>Ready to get started?</h2><p>Choose a learning resource, open a tool or join an online class.</p>
+<a class="btn" href="/products/">▦ Browse products</a>
+</section>
 </main>
-<footer>© 2026 MalawiHub · <a href="/feedback/" style="color:inherit">Contact and feedback</a></footer>
-</body></html>
+<section id="resources" aria-label="More resources"><div class="wrap" style="padding-top:0;padding-bottom:0;text-align:center"><div class="eyebrow">DISCOVER MORE</div><h2 style="margin:6px 0 8px">More from MalawiHub</h2><p style="color:#687385;margin:0"><a href="/discovery/">Discovery</a> · <a href="/feedback/">Feedback</a> · <a href="/start/">Start here</a></p></div></section>
+<footer>© 2026 MalawiHub · <a href="/feedback/">Contact and feedback</a></footer>
+<script>
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));}
+</script>
+</body>
+</html>
