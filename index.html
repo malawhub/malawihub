@@ -74,7 +74,24 @@ footer a{color:#fff}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important}}
 </style>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Organization","name":"MalawiHub","url":"https://malawihub.pages.dev/","description":"Digital learning, productivity, business and creative products from MalawiHub.","areaServed":"Worldwide"}
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "name": "MalawiHub",
+      "alternateName": ["Malawi Hub", "malawihub.pages.dev"],
+      "url": "https://malawihub.pages.dev/"
+    },
+    {
+      "@type": "Organization",
+      "name": "MalawiHub",
+      "url": "https://malawihub.pages.dev/",
+      "description": "Digital learning, productivity, business and creative products from MalawiHub.",
+      "areaServed": "Worldwide"
+    }
+  ]
+}
 </script>
 </head>
 <body>
