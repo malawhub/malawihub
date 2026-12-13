@@ -12,5 +12,5 @@
   "theme_color": "#d9a52e",
   "lang": "en-MW",
   "categories": ["education", "productivity"],
-  "icons": [{"src":"/icons/icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+  "icons": [{"src":"/icons/icon.svg?v=20261213","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
 }
