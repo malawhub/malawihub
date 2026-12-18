@@ -164,8 +164,9 @@ public class SmartKeyboardService extends InputMethodService {
  private void sendModified(int code){
   InputConnection ic=getCurrentInputConnection();if(ic==null)return;
   int meta=(shift?KeyEvent.META_SHIFT_ON:0)|(caps?KeyEvent.META_CAPS_LOCK_ON:0)|(ctrl?KeyEvent.META_CTRL_ON:0)|(alt?KeyEvent.META_ALT_ON:0)|(win?KeyEvent.META_META_ON:0);
-  KeyEvent down=KeyEvent.changeMetaState(new KeyEvent(KeyEvent.ACTION_DOWN,code),meta);
-  KeyEvent up=KeyEvent.changeMetaState(new KeyEvent(KeyEvent.ACTION_UP,code),meta);
+  long eventTime=android.os.SystemClock.uptimeMillis();
+  KeyEvent down=new KeyEvent(eventTime,eventTime,KeyEvent.ACTION_DOWN,code,0,meta);
+  KeyEvent up=new KeyEvent(eventTime,eventTime,KeyEvent.ACTION_UP,code,0,meta);
   ic.sendKeyEvent(down);ic.sendKeyEvent(up);
   ctrl=false;alt=false;win=false;shift=false;build();
  }
