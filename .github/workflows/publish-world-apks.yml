@@ -5,6 +5,7 @@ on:
   push:
     paths:
       - 'android-keyboard/**'
+      - 'android-connector/**'
       - '.github/workflows/publish-world-apks.yml'
 
 permissions:
