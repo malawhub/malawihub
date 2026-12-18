@@ -8,6 +8,29 @@ Deno.serve(async(req)=>{if(req.method==="OPTIONS")return new Response("ok",{head
 const {data:teacherArea,error:teacherAreaError}=await admin.from("user_area_roles").select("area").eq("user_id",user.id).eq("area","teacher").maybeSingle();if(teacherAreaError)throw teacherAreaError;
 const body=await req.json().catch(()=>({}));const action=body.action||"list";const isAdmin=profile?.role==="admin",isTeacher=teacherArea?.area==="teacher"||profile?.role==="teacher",isStudent=profile?.role==="student";if(!isAdmin&&!isTeacher&&!isStudent)return json({error:"Teacher, student or administrator access required"},403);
 if(action==="list_classes"){if(!isAdmin)return json({error:"Administrator access required"},403);const {data,error}=await admin.from("online_classes").select("id,join_code,title,subject,teacher_id,duration_minutes,starts_at,status,created_at").order("created_at",{ascending:false});if(error)throw error;return json({classes:data||[]});}
+if(action==="create_class"){
+  if(!isTeacher&&!isAdmin)return json({error:"Teacher access required"},403);
+  const title=String(body.title||"").trim();
+  const subject=String(body.subject||"").trim();
+  const joinCode=String(body.join_code||"").trim().toUpperCase().replace(/[^A-Z0-9_-]/g,"").slice(0,32);
+  const duration=Math.min(240,Math.max(5,Number(body.duration_minutes)||60));
+  if(title.length<2||title.length>120)return json({error:"Class title must contain 2 to 120 characters."},400);
+  if(subject.length>100)return json({error:"Subject must be 100 characters or fewer."},400);
+  if(joinCode.length<4)return json({error:"Generate a valid class code before creating the class."},400);
+  const {data:duplicate,error:duplicateError}=await admin.from("online_classes").select("id").eq("join_code",joinCode).maybeSingle();
+  if(duplicateError)throw duplicateError;
+  if(duplicate)return json({error:"That class code is already in use. Generate another code and try again."},409);
+  const startsAt=new Date().toISOString();
+  const {data:created,error:createError}=await admin.from("online_classes").insert({
+    title,subject,join_code:joinCode,teacher_id:user.id,duration_minutes:duration,
+    starts_at:startsAt,status:"live"
+  }).select("id,join_code,title,subject,teacher_id,duration_minutes,starts_at,status,created_at").single();
+  if(createError){
+    if(createError.code==="23505")return json({error:"That class code is already in use. Generate another code and try again."},409);
+    throw createError;
+  }
+  return json({ok:true,class:created});
+}
 if(action==="start_class"){if(!isAdmin)return json({error:"Administrator access required"},403);const classId=String(body.class_id||"");const duration=Math.min(240,Math.max(5,Number(body.duration_minutes)||60));if(!classId)return json({error:"Class ID is required."},400);const startsAt=new Date().toISOString();const {data,error}=await admin.from("online_classes").update({duration_minutes:duration,status:"live",starts_at:startsAt}).eq("id",classId).select("id,join_code,title,subject,teacher_id,duration_minutes,starts_at,status").maybeSingle();if(error)throw error;if(!data)return json({error:"Class not found."},404);return json({ok:true,class:data});}
 if(action==="end_class"){if(!isAdmin)return json({error:"Administrator access required"},403);const classId=String(body.class_id||"");if(!classId)return json({error:"Class ID is required."},400);const {data,error}=await admin.from("online_classes").update({status:"ended"}).eq("id",classId).select("id,join_code,title,subject,teacher_id,duration_minutes,starts_at,status").maybeSingle();if(error)throw error;if(!data)return json({error:"Class not found."},404);return json({ok:true,class:data});}
 if(action==="list"){if(!isAdmin)return json({error:"Administrator access required"},403);const {data,error}=await admin.from("profiles").select("id,email,username,role,full_name,can_register_students,created_at").eq("role","teacher").order("created_at",{ascending:false});if(error)throw error;return json({teachers:data||[]});}
