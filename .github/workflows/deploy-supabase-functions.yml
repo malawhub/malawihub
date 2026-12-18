@@ -8,6 +8,7 @@ on:
       - "supabase/functions/admin-create-business-user/**"
       - "supabase/functions/admin-delete-business-user/**"
       - "supabase/functions/online-class-teacher-admin/**"
+      - "supabase/functions/business-device/**"
       - ".github/workflows/deploy-supabase-functions.yml"
   workflow_dispatch:
 
@@ -37,6 +38,10 @@ jobs:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
 
   deploy-online-class-admin:
+    if: |
+      github.event_name == 'workflow_dispatch' ||
+      contains(github.event.head_commit.modified, 'supabase/functions/online-class-teacher-admin/index.ts') ||
+      contains(github.event.head_commit.added, 'supabase/functions/online-class-teacher-admin/index.ts')
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -47,5 +52,22 @@ jobs:
           version: latest
       - name: Deploy Online Class administrator
         run: supabase functions deploy online-class-teacher-admin --project-ref cdqrdovgdidzxmyygoee --yes
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+
+  deploy-business-device:
+    if: |
+      github.event_name == 'workflow_dispatch' ||
+      contains(github.event.head_commit.message, '[business-device-deploy]')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Supabase CLI
+        uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Deploy Business Connector device API
+        run: supabase functions deploy business-device --project-ref cdqrdovgdidzxmyygoee --yes
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
