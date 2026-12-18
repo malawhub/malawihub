@@ -44,6 +44,7 @@ jobs:
   deploy-online-class-admin:
     if: |
       github.event_name == 'workflow_dispatch' ||
+      contains(github.event.head_commit.message, '[online-class-deploy]') ||
       contains(github.event.head_commit.modified, 'supabase/functions/online-class-teacher-admin/index.ts') ||
       contains(github.event.head_commit.added, 'supabase/functions/online-class-teacher-admin/index.ts')
     runs-on: ubuntu-latest
