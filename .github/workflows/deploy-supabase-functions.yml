@@ -31,7 +31,7 @@ jobs:
       - name: Setup Supabase CLI
         uses: supabase/setup-cli@v1
         with:
-          version: latest
+          version: 3.7.0
       - name: Deploy Business user registration
         run: supabase functions deploy admin-create-business-user --project-ref cdqrdovgdidzxmyygoee --yes
         env:
@@ -54,7 +54,7 @@ jobs:
       - name: Setup Supabase CLI
         uses: supabase/setup-cli@v1
         with:
-          version: latest
+          version: 3.7.0
       - name: Deploy Online Class administrator
         run: supabase functions deploy online-class-teacher-admin --project-ref cdqrdovgdidzxmyygoee --yes
         env:
@@ -73,7 +73,7 @@ jobs:
       - name: Setup Supabase CLI
         uses: supabase/setup-cli@v1
         with:
-          version: latest
+          version: 3.7.0
       - name: Deploy Business Connector device API
         run: supabase functions deploy business-device --project-ref cdqrdovgdidzxmyygoee --yes
         env:
