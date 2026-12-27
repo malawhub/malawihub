@@ -155,7 +155,7 @@ class MainActivity : Activity() {
     // USB gadget settings; those operations are privileged and device-specific.
     private fun inspectUsbNode(path: String): String {
         val node = File(path)
-        if (!node.exists()) return "not present"
+        if (!node.exists()) return "not visible (missing or access restricted)"
         if (!node.canRead()) return "present but not readable to this app"
         return try {
             if (node.isDirectory) {
@@ -203,7 +203,9 @@ class MainActivity : Activity() {
         lines += "Configured: ${configured?.toString() ?: "Unknown"}"
         lines += "MTP file transfer: ${mtp?.toString() ?: "Unknown"}"
         lines += "PTP photo transfer: ${ptp?.toString() ?: "Unknown"}"
-        lines += "USB Mass Storage: ${massStorage?.toString() ?: "Unknown"}"
+        lines += "Android mass_storage flag: ${massStorage?.toString() ?: "Unknown"}"
+        lines += "Verified MSC storage volume: Not verified"
+        lines += "TV recognition: Not verified by app"
         lines += "ADB: ${adb?.toString() ?: "Unknown"}"
         lines += ""
         lines += "DEVICES CONNECTED TO PHONE IN USB HOST MODE"
