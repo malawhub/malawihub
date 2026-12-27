@@ -8,6 +8,7 @@ import android.content.IntentFilter
 import android.net.Uri
 import android.provider.DocumentsContract
 import android.database.Cursor
+import java.io.File
 import android.hardware.usb.UsbManager
 import android.os.Build
 import android.os.Bundle
@@ -149,6 +150,27 @@ class MainActivity : Activity() {
         }
     }
 
+
+    // Read-only inspection only. The app never writes to sysfs/configfs or changes
+    // USB gadget settings; those operations are privileged and device-specific.
+    private fun inspectUsbNode(path: String): String {
+        val node = File(path)
+        if (!node.exists()) return "not present"
+        if (!node.canRead()) return "present but not readable to this app"
+        return try {
+            if (node.isDirectory) {
+                val names = node.list()?.take(20).orEmpty()
+                if (names.isEmpty()) "directory readable (empty or listing blocked)"
+                else "entries: " + names.joinToString(", ")
+            } else {
+                val value = node.readText().trim().take(240)
+                if (value.isBlank()) "readable (empty)" else value
+            }
+        } catch (e: Exception) {
+            "read failed: ${e.javaClass.simpleName}"
+        }
+    }
+
     private fun refreshDiagnostics(newState: Intent? = null) {
         if (newState != null) {
             lastUsbState = newState
@@ -193,6 +215,15 @@ class MainActivity : Activity() {
                 lines += "${device.deviceName} (VID ${device.vendorId}, PID ${device.productId})"
             }
         }
+        lines += ""
+        lines += ""
+        lines += "READ-ONLY USB GADGET CAPABILITY PROBES"
+        lines += "/sys/class/android_usb/android0/functions: ${inspectUsbNode("/sys/class/android_usb/android0/functions")}"
+        lines += "/sys/class/android_usb/android0/state: ${inspectUsbNode("/sys/class/android_usb/android0/state")}"
+        lines += "/config/usb_gadget/g1/UDC: ${inspectUsbNode("/config/usb_gadget/g1/UDC")}"
+        lines += "/config/usb_gadget/g1/configs: ${inspectUsbNode("/config/usb_gadget/g1/configs")}"
+        lines += ""
+        lines += "These probes only read standard Linux Android USB gadget nodes. Missing or unreadable paths are inconclusive; vendor kernels use different layouts and Android security may block access."
         lines += ""
         lines += "Compatibility note: MTP/PTP is not USB Mass Storage. A TV may support one mode and reject another. Unknown means Android did not expose that information; it does not mean unsupported."
         detailsText.text = lines.joinToString("\n")
