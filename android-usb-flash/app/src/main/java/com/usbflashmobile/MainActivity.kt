@@ -18,7 +18,8 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 
-class MainActivity : Activity() {\n    companion object { private const val REQUEST_STORAGE_TREE = 4102 }
+class MainActivity : Activity() {
+    companion object { private const val REQUEST_STORAGE_TREE = 4102 }
     private lateinit var statusText: TextView
     private lateinit var detailsText: TextView
     private lateinit var filesText: TextView
