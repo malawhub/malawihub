@@ -24,7 +24,7 @@ The project will pursue the strongest safe path available on each device, report
 ## Development strategy
 
 1. Build a vendor-aware, read-only USB capability report.
-2. Add a user-controlled media picker and file inventory using Android's Storage Access Framework.
+2. Add a user-controlled media picker and file inventory using Android's Storage Access Framework. (Initial top-level folder inspection is now implemented.)
 3. Investigate documented, non-root ways to request supported USB modes through Android/vendor interfaces.
 4. For devices that cannot expose MSC through a normal app, evaluate an optional device-specific system integration path. It must be opt-in, documented and tested; no blind writes to USB gadget sysfs/configfs.
 5. Test actual TV interoperability and maintain a device/TV compatibility matrix.
