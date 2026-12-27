@@ -100,7 +100,12 @@ class MainActivity : Activity() {
             }
         }
         usbStateReceiver = receiver
-        registerReceiver(receiver, filter, Context.RECEIVER_EXPORTED)
+        if (android.os.Build.VERSION.SDK_INT >= 33) {
+            registerReceiver(receiver, filter, Context.RECEIVER_EXPORTED)
+        } else {
+            @Suppress("DEPRECATION")
+            registerReceiver(receiver, filter)
+        }
     }
 
     private fun refreshDiagnostics(intent: Intent? = null) {
