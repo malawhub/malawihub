@@ -171,6 +171,23 @@ class MainActivity : Activity() {
         }
     }
 
+    // Read-only kernel configuration check. Access may be restricted on stock Android.
+    private fun massStorageKernelConfig(): String {
+        return try {
+            val config = File("/proc/config.gz")
+            if (!config.canRead()) return "Unknown (kernel config unavailable to app)"
+            java.util.zip.GZIPInputStream(config.inputStream()).bufferedReader().use { reader ->
+                val key = "CONFIG_USB_CONFIGFS_MASS_STORAGE"
+                val line = reader.lineSequence().firstOrNull {
+                    it.startsWith("$key=") || it == "# $key is not set"
+                }
+                line ?: "Unknown (setting not listed)"
+            }
+        } catch (e: Exception) {
+            "Unknown (read failed: ${e.javaClass.simpleName})"
+        }
+    }
+
     private fun refreshDiagnostics(newState: Intent? = null) {
         if (newState != null) {
             lastUsbState = newState
@@ -220,6 +237,7 @@ class MainActivity : Activity() {
         lines += ""
         lines += ""
         lines += "READ-ONLY USB GADGET CAPABILITY PROBES"
+        lines += "Kernel MSC config: ${massStorageKernelConfig()}"
         lines += "/sys/class/android_usb/android0/functions: ${inspectUsbNode("/sys/class/android_usb/android0/functions")}"
         lines += "/sys/class/android_usb/android0/state: ${inspectUsbNode("/sys/class/android_usb/android0/state")}"
         lines += "/config/usb_gadget/g1/UDC: ${inspectUsbNode("/config/usb_gadget/g1/UDC")}"
