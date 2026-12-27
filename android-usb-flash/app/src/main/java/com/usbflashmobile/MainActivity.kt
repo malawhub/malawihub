@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.hardware.usb.UsbManager
+import android.os.Build
 import android.os.Bundle
 import android.view.Gravity
 import android.view.ViewGroup
@@ -18,6 +19,7 @@ class MainActivity : Activity() {
     private lateinit var statusText: TextView
     private lateinit var detailsText: TextView
     private var usbStateReceiver: BroadcastReceiver? = null
+    private var lastUsbState: Intent? = null
 
     private val usbStateAction = "android.hardware.usb.action.USB_STATE"
 
@@ -43,7 +45,7 @@ class MainActivity : Activity() {
         }
 
         val subtitle = TextView(this).apply {
-            text = "Turn compatible Android phones into TV-accessible storage"
+            text = "Make compatible Android phones appear as USB storage"
             textSize = 14f
             gravity = Gravity.CENTER
             setTextColor(0xFF52627A.toInt())
@@ -69,7 +71,7 @@ class MainActivity : Activity() {
         }
 
         val note = TextView(this).apply {
-            text = "Important: Android apps cannot independently enable USB Mass Storage. Availability depends on the phone firmware and USB gadget support. This diagnostic does not claim that the TV can already browse your files."
+            text = "Goal: the TV should detect the phone like a normal USB flash drive. This first version only measures what Android exposes. Enabling true USB Mass Storage may require manufacturer firmware or system-level support; an ordinary app cannot safely override that restriction."
             textSize = 13f
             setTextColor(0xFF7A4B13.toInt())
             setPadding(14, 16, 14, 16)
@@ -100,44 +102,74 @@ class MainActivity : Activity() {
             }
         }
         usbStateReceiver = receiver
-        if (android.os.Build.VERSION.SDK_INT >= 33) {
+
+        // USB_STATE is a protected Android system broadcast. Keep the receiver
+        // registered only while this Activity is alive and read its sticky state.
+        val stickyState = if (Build.VERSION.SDK_INT >= 33) {
             registerReceiver(receiver, filter, Context.RECEIVER_EXPORTED)
         } else {
             @Suppress("DEPRECATION")
             registerReceiver(receiver, filter)
         }
+        if (stickyState != null) {
+            lastUsbState = stickyState
+        }
     }
 
-    private fun refreshDiagnostics(intent: Intent? = null) {
+    private fun booleanExtraOrNull(intent: Intent?, key: String): Boolean? {
+        return if (intent?.hasExtra(key) == true) {
+            intent.getBooleanExtra(key, false)
+        } else {
+            null
+        }
+    }
+
+    private fun refreshDiagnostics(newState: Intent? = null) {
+        if (newState != null) {
+            lastUsbState = newState
+        }
+
         val usbManager = getSystemService(Context.USB_SERVICE) as UsbManager
-        val connected = intent?.getBooleanExtra("connected", false)
-        val configured = intent?.getBooleanExtra("configured", false)
-        val mtp = intent?.getBooleanExtra("mtp", false)
-        val ptp = intent?.getBooleanExtra("ptp", false)
-        val massStorage = intent?.getBooleanExtra("mass_storage", false)
-        val adb = intent?.getBooleanExtra("adb", false)
+        val state = lastUsbState
+        val connected = booleanExtraOrNull(state, "connected")
+        val configured = booleanExtraOrNull(state, "configured")
+        val mtp = booleanExtraOrNull(state, "mtp")
+        val ptp = booleanExtraOrNull(state, "ptp")
+        val massStorage = booleanExtraOrNull(state, "mass_storage")
+        val adb = booleanExtraOrNull(state, "adb")
 
         statusText.text = when {
             connected == true -> "USB cable connection reported by Android"
-            connected == false -> "No active USB cable connection reported"
-            else -> "Waiting for USB state information"
+            connected == false -> "Android reports no active USB cable connection"
+            else -> "USB peripheral state is not exposed by this firmware"
         }
 
         val hostDevices = usbManager.deviceList.values
         val lines = mutableListOf<String>()
-        lines += "Device: ${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL}"
-        lines += "Android: ${android.os.Build.VERSION.RELEASE} (API ${android.os.Build.VERSION.SDK_INT})"
-        lines += "USB host devices detected: ${hostDevices.size}"
+        lines += "PHONE"
+        lines += "Manufacturer: ${Build.MANUFACTURER}"
+        lines += "Model: ${Build.MODEL}"
+        lines += "Android: ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})"
         lines += ""
-        lines += "Phone USB peripheral state (if exposed by firmware):"
-        lines += "Connected: ${connected?.toString() ?: "Not exposed"}"
-        lines += "Configured: ${configured?.toString() ?: "Not exposed"}"
-        lines += "MTP: ${mtp?.toString() ?: "Not exposed"}"
-        lines += "PTP: ${ptp?.toString() ?: "Not exposed"}"
-        lines += "Mass Storage: ${massStorage?.toString() ?: "Not exposed"}"
-        lines += "ADB: ${adb?.toString() ?: "Not exposed"}"
+        lines += "PHONE AS USB PERIPHERAL"
+        lines += "Connected: ${connected?.toString() ?: "Unknown"}"
+        lines += "Configured: ${configured?.toString() ?: "Unknown"}"
+        lines += "MTP file transfer: ${mtp?.toString() ?: "Unknown"}"
+        lines += "PTP photo transfer: ${ptp?.toString() ?: "Unknown"}"
+        lines += "USB Mass Storage: ${massStorage?.toString() ?: "Unknown"}"
+        lines += "ADB: ${adb?.toString() ?: "Unknown"}"
         lines += ""
-        lines += "USB host mode and USB peripheral mode are different. A TV connected to the phone normally needs the phone to act as a USB peripheral."
+        lines += "DEVICES CONNECTED TO PHONE IN USB HOST MODE"
+        lines += "Detected: ${hostDevices.size}"
+        if (hostDevices.isEmpty()) {
+            lines += "None. This is separate from the phone acting as storage for a TV."
+        } else {
+            hostDevices.forEach { device ->
+                lines += "${device.deviceName} (VID ${device.vendorId}, PID ${device.productId})"
+            }
+        }
+        lines += ""
+        lines += "Compatibility note: MTP/PTP is not USB Mass Storage. A TV may support one mode and reject another. Unknown means Android did not expose that information; it does not mean unsupported."
         detailsText.text = lines.joinToString("\n")
     }
 
