@@ -5,6 +5,9 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.net.Uri
+import android.provider.DocumentsContract
+import android.database.Cursor
 import android.hardware.usb.UsbManager
 import android.os.Build
 import android.os.Bundle
@@ -15,9 +18,11 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 
-class MainActivity : Activity() {
+class MainActivity : Activity() {\n    companion object { private const val REQUEST_STORAGE_TREE = 4102 }
     private lateinit var statusText: TextView
     private lateinit var detailsText: TextView
+    private lateinit var filesText: TextView
+    private var selectedTreeUri: Uri? = null
     private var usbStateReceiver: BroadcastReceiver? = null
     private var lastUsbState: Intent? = null
 
@@ -82,6 +87,25 @@ class MainActivity : Activity() {
         page.addView(subtitle, matchWrap())
         page.addView(statusText, matchWrap())
         page.addView(detailsText, matchWrap())
+
+        val chooseFolder = Button(this).apply {
+            text = "Choose phone storage folder"
+            setOnClickListener {
+                val intent = Intent(Intent.ACTION_OPEN_DOCUMENT_TREE).apply {
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION)
+                }
+                startActivityForResult(intent, REQUEST_STORAGE_TREE)
+            }
+        }
+        page.addView(chooseFolder, matchWrap())
+
+        filesText = TextView(this).apply {
+            textSize = 13f
+            setTextColor(0xFF26364D.toInt())
+            setPadding(4, 12, 4, 20)
+            text = "No folder selected. Choose a folder to inspect its files."
+        }
+        page.addView(filesText, matchWrap())
         page.addView(refresh, matchWrap())
         page.addView(note, matchWrap())
 
@@ -171,6 +195,61 @@ class MainActivity : Activity() {
         lines += ""
         lines += "Compatibility note: MTP/PTP is not USB Mass Storage. A TV may support one mode and reject another. Unknown means Android did not expose that information; it does not mean unsupported."
         detailsText.text = lines.joinToString("\n")
+    }
+
+
+    @Deprecated("Use Activity Result APIs when modernising the UI layer")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode != REQUEST_STORAGE_TREE || resultCode != RESULT_OK) return
+        val treeUri = data?.data ?: return
+        val takeFlags = data.flags and
+            (Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+        try {
+            contentResolver.takePersistableUriPermission(treeUri, takeFlags)
+        } catch (_: SecurityException) {
+            // Some document providers grant a transient read permission only.
+        }
+        selectedTreeUri = treeUri
+        showSelectedFolder(treeUri)
+    }
+
+    private fun showSelectedFolder(treeUri: Uri) {
+        val treeDocumentId = DocumentsContract.getTreeDocumentId(treeUri)
+        val childrenUri = DocumentsContract.buildChildDocumentsUriUsingTree(treeUri, treeDocumentId)
+        val projection = arrayOf(
+            DocumentsContract.Document.COLUMN_DOCUMENT_ID,
+            DocumentsContract.Document.COLUMN_DISPLAY_NAME,
+            DocumentsContract.Document.COLUMN_MIME_TYPE,
+            DocumentsContract.Document.COLUMN_SIZE
+        )
+        val rows = mutableListOf<String>()
+        var cursor: Cursor? = null
+        try {
+            cursor = contentResolver.query(childrenUri, projection, null, null, null)
+            if (cursor != null) {
+                val nameIndex = cursor.getColumnIndex(DocumentsContract.Document.COLUMN_DISPLAY_NAME)
+                val mimeIndex = cursor.getColumnIndex(DocumentsContract.Document.COLUMN_MIME_TYPE)
+                val sizeIndex = cursor.getColumnIndex(DocumentsContract.Document.COLUMN_SIZE)
+                while (cursor.moveToNext()) {
+                    val name = if (nameIndex >= 0) cursor.getString(nameIndex) ?: "(unnamed)" else "(unnamed)"
+                    val mime = if (mimeIndex >= 0) cursor.getString(mimeIndex) ?: "unknown type" else "unknown type"
+                    val size = if (sizeIndex >= 0 && !cursor.isNull(sizeIndex)) cursor.getLong(sizeIndex) else -1L
+                    val kind = if (mime == DocumentsContract.Document.MIME_TYPE_DIR) "FOLDER" else "FILE"
+                    val sizeLabel = if (size >= 0L) " • ${size} bytes" else ""
+                    rows += "[$kind] $name\n    $mime$sizeLabel"
+                }
+            }
+            filesText.text = if (rows.isEmpty()) {
+                "Folder selected, but no visible child items were returned by its document provider."
+            } else {
+                "Selected folder contents (top level):\n\n" + rows.joinToString("\n\n")
+            }
+        } catch (e: Exception) {
+            filesText.text = "Could not read this folder: ${e.message ?: e.javaClass.simpleName}"
+        } finally {
+            cursor?.close()
+        }
     }
 
     override fun onDestroy() {
