@@ -103,7 +103,7 @@ object Fat16Image {
 
         if (candidates.size > ROOT_ENTRIES) throw IllegalArgumentException("Too many files for FAT16 root directory")
         nextFreeCluster = 2
-        RandomAccessFile(file, "rw").use { disk ->
+        RandomAccessFile(temp, "rw").use { disk ->
             val usedNames = mutableSetOf<String>()
             var rootIndex = 0
             var copied = 0
