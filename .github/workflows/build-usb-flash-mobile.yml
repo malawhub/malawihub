@@ -1,5 +1,7 @@
 name: Build USB Flash Mobile APK
 
+# Build is triggered by USB Flash Mobile source and workflow updates.
+
 on:
   workflow_dispatch:
   push:
