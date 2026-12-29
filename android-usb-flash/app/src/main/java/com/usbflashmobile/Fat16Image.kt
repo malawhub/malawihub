@@ -3,6 +3,10 @@ package com.usbflashmobile
 import java.io.File
 import java.io.RandomAccessFile
 import java.nio.charset.Charset
+import android.content.ContentResolver
+import android.net.Uri
+import android.provider.DocumentsContract
+import java.io.InputStream
 
 /**
  * Creates a blank, conventional FAT16 disk image.
@@ -64,6 +68,112 @@ object Fat16Image {
             disk.fd.sync()
         }
         return file
+    }
+
+
+    fun importRootFiles(resolver: ContentResolver, treeUri: Uri, file: File): String {
+        create(file)
+        val treeId = DocumentsContract.getTreeDocumentId(treeUri)
+        val children = DocumentsContract.buildChildDocumentsUriUsingTree(treeUri, treeId)
+        val projection = arrayOf(DocumentsContract.Document.COLUMN_DOCUMENT_ID, DocumentsContract.Document.COLUMN_DISPLAY_NAME, DocumentsContract.Document.COLUMN_MIME_TYPE)
+        val candidates = mutableListOf<Triple<String, String, Uri>>()
+        resolver.query(children, projection, null, null, null)?.use { cursor ->
+            val idCol = cursor.getColumnIndexOrThrow(DocumentsContract.Document.COLUMN_DOCUMENT_ID)
+            val nameCol = cursor.getColumnIndexOrThrow(DocumentsContract.Document.COLUMN_DISPLAY_NAME)
+            val mimeCol = cursor.getColumnIndexOrThrow(DocumentsContract.Document.COLUMN_MIME_TYPE)
+            while (cursor.moveToNext()) {
+                val mime = cursor.getString(mimeCol) ?: ""
+                if (mime == DocumentsContract.Document.MIME_TYPE_DIR) continue
+                val name = cursor.getString(nameCol) ?: continue
+                val shortName = toShortName(name) ?: continue
+                val docUri = DocumentsContract.buildDocumentUriUsingTree(treeUri, cursor.getString(idCol))
+                candidates += Triple(name, shortName, docUri)
+            }
+        } ?: throw IllegalStateException("Could not read selected folder")
+
+        if (candidates.size > ROOT_ENTRIES) throw IllegalArgumentException("Too many files for FAT16 root directory")
+        nextFreeCluster = 2
+        RandomAccessFile(file, "rw").use { disk ->
+            val usedNames = mutableSetOf<String>()
+            var rootIndex = 0
+            var copied = 0
+            var skipped = 0
+            for ((originalName, shortName, uri) in candidates) {
+                if (!usedNames.add(shortName)) { skipped++; continue }
+                val rootOffset = (1L + FAT_COUNT * FAT_SECTORS) * SECTOR_SIZE + rootIndex.toLong() * 32L
+                val entry = ByteArray(32)
+                System.arraycopy(shortName.toByteArray(Charsets.US_ASCII), 0, entry, 0, 11)
+                entry[11] = 0x20
+                try {
+                    val result = resolver.openInputStream(uri)?.use { writeFileData(disk, it) }
+                        ?: throw IllegalStateException("Cannot open " + originalName)
+                    put16(entry, 26, result.second)
+                    put32(entry, 28, result.first)
+                    disk.seek(rootOffset)
+                    disk.write(entry)
+                    rootIndex++
+                    copied++
+                } catch (_: Exception) { skipped++ }
+            }
+            disk.fd.sync()
+            return "Files copied: " + copied + "\nSkipped: " + skipped + "\nSubfolders are not copied."
+        }
+    }
+
+    private fun writeFileData(disk: RandomAccessFile, input: InputStream): Pair<Int, Int> {
+        val clusterBytes = SECTOR_SIZE * SECTORS_PER_CLUSTER
+        val buffer = ByteArray(clusterBytes)
+        var total = 0L
+        var firstCluster = 0
+        var previousCluster = 0
+        while (true) {
+            var count = 0
+            while (count < buffer.size) {
+                val n = input.read(buffer, count, buffer.size - count)
+                if (n < 0) break
+                if (n == 0) continue
+                count += n
+            }
+            if (count == 0) break
+            val cluster = allocateCluster()
+            if (firstCluster == 0) firstCluster = cluster
+            if (previousCluster != 0) setFatEntry(disk, previousCluster, cluster)
+            val sector = DATA_START + (cluster - 2) * SECTORS_PER_CLUSTER
+            disk.seek(sector.toLong() * SECTOR_SIZE)
+            disk.write(buffer, 0, count)
+            if (count < clusterBytes) disk.write(ByteArray(clusterBytes - count))
+            total += count
+            previousCluster = cluster
+            if (total > Int.MAX_VALUE) throw IllegalArgumentException("File exceeds supported size")
+        }
+        if (firstCluster != 0) setFatEntry(disk, previousCluster, 0xFFFF)
+        return total.toInt() to firstCluster
+    }
+
+    private var nextFreeCluster = 2
+    private fun allocateCluster(): Int {
+        val maxClusters = (TOTAL_SECTORS - DATA_START) / SECTORS_PER_CLUSTER
+        if (nextFreeCluster >= maxClusters + 2) throw IllegalStateException("Storage image is full")
+        return nextFreeCluster++
+    }
+
+    private fun setFatEntry(disk: RandomAccessFile, cluster: Int, value: Int) {
+        val offset = cluster.toLong() * 2L
+        for (copy in 0 until FAT_COUNT) {
+            val fatOffset = (RESERVED_SECTORS.toLong() + copy.toLong() * FAT_SECTORS) * SECTOR_SIZE + offset
+            disk.seek(fatOffset)
+            disk.write(value and 0xFF)
+            disk.write((value ushr 8) and 0xFF)
+        }
+    }
+
+    private fun toShortName(name: String): String? {
+        val clean = name.uppercase().replace(Regex("[^A-Z0-9._-]"), "_")
+        val dot = clean.lastIndexOf('.')
+        val basePart = if (dot > 0) clean.substring(0, dot) else clean
+        val extPart = if (dot > 0) clean.substring(dot + 1) else ""
+        if (basePart.isBlank()) return null
+        return basePart.take(8).padEnd(8, ' ') + extPart.take(3).padEnd(3, ' ')
     }
 
     fun describe(file: File): String {
