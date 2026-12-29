@@ -2,6 +2,8 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://malawihub.pages.dev/</loc></url>
   <url><loc>https://malawihub.pages.dev/products/</loc></url>
+  <url><loc>https://malawihub.pages.dev/start/</loc></url>
+  <url><loc>https://malawihub.pages.dev/discovery/</loc></url>
   <url><loc>https://malawihub.pages.dev/tools/</loc></url>
   <url><loc>https://malawihub.pages.dev/download/</loc></url>
   <url><loc>https://malawihub.pages.dev/papers/</loc></url>
@@ -41,11 +43,11 @@
   <url><loc>https://malawihub.pages.dev/resources/secondary/notes/physics/</loc></url>
   <url><loc>https://malawihub.pages.dev/ai-class/</loc></url>
   <url><loc>https://malawihub.pages.dev/video-studio/</loc></url>
-  <url><loc>https://malawihub.pages.dev/online-class/portal.html</loc></url>
+  <url><loc>https://malawihub.pages.dev/online-class/portal</loc></url>
   <url><loc>https://malawihub.pages.dev/online-class/</loc></url>
   <url><loc>https://malawihub.pages.dev/teacher-portal/</loc></url>
   <url><loc>https://malawihub.pages.dev/business/</loc></url>
-  <url><loc>https://malawihub.pages.dev/business/about.html</loc></url>
+  <url><loc>https://malawihub.pages.dev/business/about</loc></url>
   <url><loc>https://malawihub.pages.dev/premium/</loc></url>
   <url><loc>https://malawihub.pages.dev/feedback/</loc></url>
   <url><loc>https://malawihub.pages.dev/guides/assignment-cover-page-malawi/</loc></url>
