@@ -60,7 +60,7 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER
         }
         val subtitle = TextView(this).apply {
-            text = "Prepare a standard storage image for future USB Mass Storage integration"
+            text = "Prepare phone storage for compatible USB flash-drive workflows across Android devices"
             textSize = 14f
             gravity = Gravity.CENTER
             setTextColor(0xFF52627A.toInt())
@@ -82,7 +82,7 @@ class MainActivity : Activity() {
             setOnClickListener { refreshDiagnostics() }
         }
         val note = TextView(this).apply {
-            text = "Important: creating or exporting this image does NOT make the phone appear as a USB flash drive. Genuine USB Mass Storage still needs compatible device firmware/kernel support and privileged gadget access. This app does not change USB settings or require root."
+            text = "Compatibility: designed for Android 6.0+ phones. File selection and FAT16 image preparation use Android document-provider APIs. Genuine USB Mass Storage is device-specific and still needs compatible firmware/kernel support plus privileged gadget access. This app does not change USB settings or require root."
             textSize = 13f
             setTextColor(0xFF7A4B13.toInt())
             setPadding(14, 16, 14, 16)
@@ -286,6 +286,11 @@ class MainActivity : Activity() {
         }
         val hostDevices = usbManager.deviceList.values
         val lines = mutableListOf<String>()
+        lines += "ANDROID COMPATIBILITY"
+        lines += "App support baseline: Android 6.0 and newer (API 23+)"
+        lines += "Detected device is identified automatically; no HONOR-only settings are used."
+        lines += "USB Mass Storage support depends on each phone's kernel, USB controller and firmware."
+        lines += ""
         lines += "PHONE"
         lines += "Manufacturer: ${Build.MANUFACTURER}"
         lines += "Model: ${Build.MODEL}"
