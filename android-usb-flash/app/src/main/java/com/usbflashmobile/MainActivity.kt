@@ -307,16 +307,35 @@ class MainActivity : Activity() {
         else hostDevices.forEach { lines += "${it.deviceName} (VID ${it.vendorId}, PID ${it.productId})" }
         lines += ""
         lines += "READ-ONLY USB GADGET PROBES"
-        lines += "Kernel MSC config: ${massStorageKernelConfig()}"
-        lines += "Legacy mass-storage module: ${inspectUsbNode("/sys/module/g_mass_storage")}"
-        lines += "ConfigFS mass-storage module: ${inspectUsbNode("/sys/module/usb_f_mass_storage")}"
-        lines += "USB device controllers: ${inspectUsbNode("/sys/class/udc")}"
-        lines += "ConfigFS gadget root: ${inspectUsbNode("/config/usb_gadget")}"
-        lines += "ConfigFS mount: ${inspectUsbNode("/sys/kernel/config")}"
+        val kernelConfig = massStorageKernelConfig()
+        val legacyModule = inspectUsbNode("/sys/module/g_mass_storage")
+        val configfsModule = inspectUsbNode("/sys/module/usb_f_mass_storage")
+        val udcList = inspectUsbNode("/sys/class/udc")
+        val configfsRoot = inspectUsbNode("/config/usb_gadget")
+        val configfsMount = inspectUsbNode("/sys/kernel/config")
+        lines += "Kernel MSC config: $kernelConfig"
+        lines += "Legacy mass-storage module: $legacyModule"
+        lines += "ConfigFS mass-storage module: $configfsModule"
+        lines += "USB device controllers: $udcList"
+        lines += "ConfigFS gadget root: $configfsRoot"
+        lines += "ConfigFS mount: $configfsMount"
         lines += "Legacy Android USB functions: ${inspectUsbNode("/sys/class/android_usb/android0/functions")}"
         lines += "Legacy Android USB state: ${inspectUsbNode("/sys/class/android_usb/android0/state")}"
         lines += "ConfigFS gadget UDC: ${inspectUsbNode("/config/usb_gadget/g1/UDC")}"
         lines += "ConfigFS gadget configurations: ${inspectUsbNode("/config/usb_gadget/g1/configs")}"
+        val kernelEnabled = kernelConfig.contains("=y") || kernelConfig.contains("=m")
+        val moduleSeen = legacyModule.startsWith("entries:") || configfsModule.startsWith("entries:")
+        val controllerSeen = udcList.startsWith("entries:")
+        val configfsSeen = configfsRoot.startsWith("entries:") || configfsMount.startsWith("entries:")
+        val readiness = when {
+            kernelConfig == "CONFIG_USB_CONFIGFS_MASS_STORAGE=y" && controllerSeen && configfsSeen -> "MSC kernel support and gadget infrastructure indicators detected; privileged activation remains unverified."
+            kernelEnabled && controllerSeen -> "MSC kernel option and USB controller indicators detected; gadget access and activation remain unverified."
+            moduleSeen && controllerSeen -> "Mass-storage module and USB controller indicators detected; gadget access and activation remain unverified."
+            else -> "Insufficient visible evidence. This does not prove MSC is unsupported; app access may be restricted."
+        }
+        lines += ""
+        lines += "READINESS ASSESSMENT"
+        lines += readiness
         lines += ""
         lines += "Missing or unreadable paths are inconclusive. Vendor kernels may use different layouts."
         lines += "MTP/PTP is not USB Mass Storage. This app has not enabled MSC."
