@@ -42,6 +42,7 @@ class MainActivity : Activity() {
         super.onCreate(savedInstanceState)
         storageImage = File(filesDir, IMAGE_FILE_NAME).takeIf { it.isFile && it.length() == Fat16Image.IMAGE_BYTES }
         buildScreen()
+        restoreSelectedFolder()
         registerUsbStateReceiver()
         refreshDiagnostics()
         refreshImageStatus()
@@ -149,6 +150,21 @@ class MainActivity : Activity() {
         ViewGroup.LayoutParams.MATCH_PARENT,
         ViewGroup.LayoutParams.WRAP_CONTENT
     )
+
+    private fun restoreSelectedFolder() {
+        val saved = getPreferences(MODE_PRIVATE).getString("selected_tree_uri", null) ?: return
+        val uri = Uri.parse(saved)
+        val hasReadGrant = contentResolver.persistedUriPermissions.any {
+            it.uri == uri && it.isReadPermission
+        }
+        if (hasReadGrant) {
+            selectedTreeUri = uri
+            showSelectedFolder(uri)
+        } else {
+            getPreferences(MODE_PRIVATE).edit().remove("selected_tree_uri").apply()
+            filesText.text = "The previously selected folder permission is no longer available. Choose the folder again."
+        }
+    }
 
     private fun createStorageImage() {
         try {
@@ -358,6 +374,9 @@ class MainActivity : Activity() {
                     (Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
                 try { contentResolver.takePersistableUriPermission(uri, flags) } catch (_: SecurityException) {}
                 selectedTreeUri = uri
+                getPreferences(MODE_PRIVATE).edit()
+                    .putString("selected_tree_uri", uri.toString())
+                    .apply()
                 showSelectedFolder(uri)
             }
             REQUEST_EXPORT_IMAGE -> exportImageTo(uri)
