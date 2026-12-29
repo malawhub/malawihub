@@ -72,7 +72,17 @@ object Fat16Image {
 
 
     fun importRootFiles(resolver: ContentResolver, treeUri: Uri, file: File): String {
-        create(file)
+        val parent = file.absoluteFile.parentFile
+            ?: throw IllegalArgumentException("Image destination has no parent folder")
+        if (!parent.exists() && !parent.mkdirs()) {
+            throw IllegalStateException("Could not create image destination folder")
+        }
+        val temp = File(parent, file.name + ".importing")
+        val backup = File(parent, file.name + ".previous")
+        if (temp.exists() && !temp.delete()) throw IllegalStateException("Could not clear temporary image")
+        if (backup.exists() && !backup.delete()) throw IllegalStateException("Could not clear previous-image backup")
+        create(temp)
+        try {
         val treeId = DocumentsContract.getTreeDocumentId(treeUri)
         val children = DocumentsContract.buildChildDocumentsUriUsingTree(treeUri, treeId)
         val projection = arrayOf(DocumentsContract.Document.COLUMN_DOCUMENT_ID, DocumentsContract.Document.COLUMN_DISPLAY_NAME, DocumentsContract.Document.COLUMN_MIME_TYPE)
@@ -116,7 +126,21 @@ object Fat16Image {
                 } catch (_: Exception) { skipped++ }
             }
             disk.fd.sync()
-            return "Files copied: " + copied + "\nSkipped: " + skipped + "\nSubfolders are not copied."
+            val report = "Files copied: " + copied + "\nSkipped: " + skipped + "\nSubfolders are not copied."
+            if (file.exists() && !file.renameTo(backup)) {
+                throw IllegalStateException("Could not preserve the previous image")
+            }
+            if (!temp.renameTo(file)) {
+                if (backup.exists()) backup.renameTo(file)
+                throw IllegalStateException("Could not install the completed image")
+            }
+            if (backup.exists()) backup.delete()
+            return report
+        }
+        } catch (e: Exception) {
+            if (temp.exists()) temp.delete()
+            if (!file.exists() && backup.exists()) backup.renameTo(file)
+            throw e
         }
     }
 
