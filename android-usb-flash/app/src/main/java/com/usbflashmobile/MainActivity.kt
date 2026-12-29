@@ -9,6 +9,8 @@ import android.net.Uri
 import android.provider.DocumentsContract
 import android.database.Cursor
 import java.io.File
+import java.io.FileInputStream
+import java.io.FileOutputStream
 import android.hardware.usb.UsbManager
 import android.os.Build
 import android.os.Bundle
@@ -20,21 +22,29 @@ import android.widget.ScrollView
 import android.widget.TextView
 
 class MainActivity : Activity() {
-    companion object { private const val REQUEST_STORAGE_TREE = 4102 }
+    companion object {
+        private const val REQUEST_STORAGE_TREE = 4102
+        private const val REQUEST_EXPORT_IMAGE = 4103
+        private const val IMAGE_FILE_NAME = "usbflashmobile-128m-fat16.img"
+    }
+
     private lateinit var statusText: TextView
     private lateinit var detailsText: TextView
     private lateinit var filesText: TextView
+    private lateinit var imageText: TextView
     private var selectedTreeUri: Uri? = null
     private var usbStateReceiver: BroadcastReceiver? = null
     private var lastUsbState: Intent? = null
-
+    private var storageImage: File? = null
     private val usbStateAction = "android.hardware.usb.action.USB_STATE"
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        storageImage = File(filesDir, IMAGE_FILE_NAME).takeIf { it.isFile && it.length() == Fat16Image.IMAGE_BYTES }
         buildScreen()
         registerUsbStateReceiver()
         refreshDiagnostics()
+        refreshImageStatus()
     }
 
     private fun buildScreen() {
@@ -43,54 +53,74 @@ class MainActivity : Activity() {
             setPadding(28, 36, 28, 28)
             setBackgroundColor(0xFFF4F7FB.toInt())
         }
-
         val title = TextView(this).apply {
             text = "USB FLASH MOBILE"
             textSize = 24f
             setTextColor(0xFF14233B.toInt())
             gravity = Gravity.CENTER
         }
-
         val subtitle = TextView(this).apply {
-            text = "Make compatible Android phones appear as USB storage"
+            text = "Prepare a standard storage image for future USB Mass Storage integration"
             textSize = 14f
             gravity = Gravity.CENTER
             setTextColor(0xFF52627A.toInt())
             setPadding(0, 8, 0, 24)
         }
-
         statusText = TextView(this).apply {
             textSize = 18f
             setTextColor(0xFF14233B.toInt())
             setPadding(16, 18, 16, 18)
             setBackgroundColor(0xFFE2EAF5.toInt())
         }
-
         detailsText = TextView(this).apply {
             textSize = 14f
             setTextColor(0xFF26364D.toInt())
             setPadding(4, 20, 4, 20)
         }
-
         val refresh = Button(this).apply {
             text = "Refresh USB diagnostics"
             setOnClickListener { refreshDiagnostics() }
         }
-
         val note = TextView(this).apply {
-            text = "Goal: the TV should detect the phone like a normal USB flash drive. This first version only measures what Android exposes. Enabling true USB Mass Storage may require manufacturer firmware or system-level support; an ordinary app cannot safely override that restriction."
+            text = "Important: creating or exporting this image does NOT make the phone appear as a USB flash drive. Genuine USB Mass Storage still needs compatible device firmware/kernel support and privileged gadget access. This app does not change USB settings or require root."
             textSize = 13f
             setTextColor(0xFF7A4B13.toInt())
             setPadding(14, 16, 14, 16)
             setBackgroundColor(0xFFFFF0D8.toInt())
         }
-
         page.addView(title, matchWrap())
         page.addView(subtitle, matchWrap())
         page.addView(statusText, matchWrap())
         page.addView(detailsText, matchWrap())
 
-        val chooseFolder = Button(this).apply {
+        page.addView(TextView(this).apply {
+            text = "STORAGE IMAGE"
+            textSize = 16f
+            setTextColor(0xFF14233B.toInt())
+            setPadding(0, 18, 0, 6)
+        }, matchWrap())
+        imageText = TextView(this).apply {
+            textSize = 13f
+            setTextColor(0xFF26364D.toInt())
+            setPadding(4, 8, 4, 12)
+        }
+        page.addView(imageText, matchWrap())
+        page.addView(Button(this).apply {
+            text = "Create blank 128 MiB FAT16 image"
+            setOnClickListener { createStorageImage() }
+        }, matchWrap())
+        page.addView(Button(this).apply {
+            text = "Export storage image"
+            setOnClickListener { exportStorageImage() }
+        }, matchWrap())
+
+        page.addView(TextView(this).apply {
+            text = "PHONE FILES"
+            textSize = 16f
+            setTextColor(0xFF14233B.toInt())
+            setPadding(0, 22, 0, 6)
+        }, matchWrap())
+        page.addView(Button(this).apply {
             text = "Choose phone storage folder"
             setOnClickListener {
                 val intent = Intent(Intent.ACTION_OPEN_DOCUMENT_TREE).apply {
@@ -98,9 +128,7 @@ class MainActivity : Activity() {
                 }
                 startActivityForResult(intent, REQUEST_STORAGE_TREE)
             }
-        }
-        page.addView(chooseFolder, matchWrap())
-
+        }, matchWrap())
         filesText = TextView(this).apply {
             textSize = 13f
             setTextColor(0xFF26364D.toInt())
@@ -110,15 +138,60 @@ class MainActivity : Activity() {
         page.addView(filesText, matchWrap())
         page.addView(refresh, matchWrap())
         page.addView(note, matchWrap())
-
-        val scroll = ScrollView(this).apply { addView(page) }
-        setContentView(scroll)
+        setContentView(ScrollView(this).apply { addView(page) })
     }
 
     private fun matchWrap() = LinearLayout.LayoutParams(
         ViewGroup.LayoutParams.MATCH_PARENT,
         ViewGroup.LayoutParams.WRAP_CONTENT
     )
+
+    private fun createStorageImage() {
+        try {
+            val target = File(filesDir, IMAGE_FILE_NAME)
+            Fat16Image.create(target)
+            storageImage = target
+            refreshImageStatus()
+        } catch (e: Exception) {
+            imageText.text = "Image creation failed: ${e.message ?: e.javaClass.simpleName}"
+        }
+    }
+
+    private fun refreshImageStatus() {
+        val image = storageImage
+        imageText.text = if (image != null && image.isFile && image.length() == Fat16Image.IMAGE_BYTES) {
+            try { Fat16Image.describe(image) + "\nStored privately inside this app." }
+            catch (e: Exception) { "Image exists but validation failed: ${e.message}" }
+        } else {
+            "No storage image created yet. The app can create a blank 128 MiB FAT16 image."
+        }
+    }
+
+    private fun exportStorageImage() {
+        val image = storageImage
+        if (image == null || !image.isFile) {
+            imageText.text = "Create the storage image first."
+            return
+        }
+        val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
+            addCategory(Intent.CATEGORY_OPENABLE)
+            type = "application/octet-stream"
+            putExtra(Intent.EXTRA_TITLE, IMAGE_FILE_NAME)
+        }
+        startActivityForResult(intent, REQUEST_EXPORT_IMAGE)
+    }
+
+    private fun exportImageTo(uri: Uri) {
+        val image = storageImage ?: return
+        try {
+            contentResolver.openOutputStream(uri, "w")?.use { output ->
+                FileInputStream(image).use { input -> input.copyTo(output) }
+            } ?: throw IllegalStateException("Could not open destination")
+            imageText.text = "Storage image exported successfully. Exporting does not enable USB Mass Storage."
+        } catch (e: Exception) {
+            imageText.text = "Export failed: ${e.message ?: e.javaClass.simpleName}"
+        }
+    }
 
     private fun registerUsbStateReceiver() {
         val filter = IntentFilter(usbStateAction)
@@ -128,31 +201,19 @@ class MainActivity : Activity() {
             }
         }
         usbStateReceiver = receiver
-
-        // USB_STATE is a protected Android system broadcast. Keep the receiver
-        // registered only while this Activity is alive and read its sticky state.
         val stickyState = if (Build.VERSION.SDK_INT >= 33) {
             registerReceiver(receiver, filter, Context.RECEIVER_EXPORTED)
         } else {
             @Suppress("DEPRECATION")
             registerReceiver(receiver, filter)
         }
-        if (stickyState != null) {
-            lastUsbState = stickyState
-        }
+        if (stickyState != null) lastUsbState = stickyState
     }
 
-    private fun booleanExtraOrNull(intent: Intent?, key: String): Boolean? {
-        return if (intent?.hasExtra(key) == true) {
-            intent.getBooleanExtra(key, false)
-        } else {
-            null
-        }
-    }
+    private fun booleanExtraOrNull(intent: Intent?, key: String): Boolean? =
+        if (intent?.hasExtra(key) == true) intent.getBooleanExtra(key, false) else null
 
-
-    // Read-only inspection only. The app never writes to sysfs/configfs or changes
-    // USB gadget settings; those operations are privileged and device-specific.
+    // Read-only inspection only. No sysfs/configfs writes or USB gadget changes.
     private fun inspectUsbNode(path: String): String {
         val node = File(path)
         if (!node.exists()) return "not visible (missing or access restricted)"
@@ -171,17 +232,15 @@ class MainActivity : Activity() {
         }
     }
 
-    // Read-only kernel configuration check. Access may be restricted on stock Android.
     private fun massStorageKernelConfig(): String {
         return try {
             val config = File("/proc/config.gz")
             if (!config.canRead()) return "Unknown (kernel config unavailable to app)"
             java.util.zip.GZIPInputStream(config.inputStream()).bufferedReader().use { reader ->
                 val key = "CONFIG_USB_CONFIGFS_MASS_STORAGE"
-                val line = reader.lineSequence().firstOrNull {
+                reader.lineSequence().firstOrNull {
                     it.startsWith("$key=") || it == "# $key is not set"
-                }
-                line ?: "Unknown (setting not listed)"
+                } ?: "Unknown (setting not listed)"
             }
         } catch (e: Exception) {
             "Unknown (read failed: ${e.javaClass.simpleName})"
@@ -189,10 +248,7 @@ class MainActivity : Activity() {
     }
 
     private fun refreshDiagnostics(newState: Intent? = null) {
-        if (newState != null) {
-            lastUsbState = newState
-        }
-
+        if (newState != null) lastUsbState = newState
         val usbManager = getSystemService(Context.USB_SERVICE) as UsbManager
         val state = lastUsbState
         val connected = booleanExtraOrNull(state, "connected")
@@ -201,13 +257,11 @@ class MainActivity : Activity() {
         val ptp = booleanExtraOrNull(state, "ptp")
         val massStorage = booleanExtraOrNull(state, "mass_storage")
         val adb = booleanExtraOrNull(state, "adb")
-
-        statusText.text = when {
-            connected == true -> "USB cable connection reported by Android"
-            connected == false -> "Android reports no active USB cable connection"
-            else -> "USB peripheral state is not exposed by this firmware"
+        statusText.text = when (connected) {
+            true -> "USB cable connection reported by Android"
+            false -> "Android reports no active USB cable connection"
+            null -> "USB peripheral state is not exposed by this firmware"
         }
-
         val hostDevices = usbManager.deviceList.values
         val lines = mutableListOf<String>()
         lines += "PHONE"
@@ -222,48 +276,41 @@ class MainActivity : Activity() {
         lines += "PTP photo transfer: ${ptp?.toString() ?: "Unknown"}"
         lines += "Android mass_storage flag: ${massStorage?.toString() ?: "Unknown"}"
         lines += "Verified MSC storage volume: Not verified"
-        lines += "TV recognition: Not verified by app"
+        lines += "TV recognition: Not tested (per your instruction)"
         lines += "ADB: ${adb?.toString() ?: "Unknown"}"
         lines += ""
-        lines += "DEVICES CONNECTED TO PHONE IN USB HOST MODE"
+        lines += "USB HOST MODE DEVICES"
         lines += "Detected: ${hostDevices.size}"
-        if (hostDevices.isEmpty()) {
-            lines += "None. This is separate from the phone acting as storage for a TV."
-        } else {
-            hostDevices.forEach { device ->
-                lines += "${device.deviceName} (VID ${device.vendorId}, PID ${device.productId})"
-            }
-        }
+        if (hostDevices.isEmpty()) lines += "None detected."
+        else hostDevices.forEach { lines += "${it.deviceName} (VID ${it.vendorId}, PID ${it.productId})" }
         lines += ""
-        lines += ""
-        lines += "READ-ONLY USB GADGET CAPABILITY PROBES"
+        lines += "READ-ONLY USB GADGET PROBES"
         lines += "Kernel MSC config: ${massStorageKernelConfig()}"
         lines += "/sys/class/android_usb/android0/functions: ${inspectUsbNode("/sys/class/android_usb/android0/functions")}"
         lines += "/sys/class/android_usb/android0/state: ${inspectUsbNode("/sys/class/android_usb/android0/state")}"
         lines += "/config/usb_gadget/g1/UDC: ${inspectUsbNode("/config/usb_gadget/g1/UDC")}"
         lines += "/config/usb_gadget/g1/configs: ${inspectUsbNode("/config/usb_gadget/g1/configs")}"
         lines += ""
-        lines += "These probes only read standard Linux Android USB gadget nodes. Missing or unreadable paths are inconclusive; vendor kernels use different layouts and Android security may block access."
-        lines += ""
-        lines += "Compatibility note: MTP/PTP is not USB Mass Storage. A TV may support one mode and reject another. Unknown means Android did not expose that information; it does not mean unsupported."
+        lines += "Missing or unreadable paths are inconclusive. Vendor kernels may use different layouts."
+        lines += "MTP/PTP is not USB Mass Storage. This app has not enabled MSC."
         detailsText.text = lines.joinToString("\n")
     }
-
 
     @Deprecated("Use Activity Result APIs when modernising the UI layer")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
-        if (requestCode != REQUEST_STORAGE_TREE || resultCode != RESULT_OK) return
-        val treeUri = data?.data ?: return
-        val takeFlags = data.flags and
-            (Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
-        try {
-            contentResolver.takePersistableUriPermission(treeUri, takeFlags)
-        } catch (_: SecurityException) {
-            // Some document providers grant a transient read permission only.
+        if (resultCode != RESULT_OK) return
+        val uri = data?.data ?: return
+        when (requestCode) {
+            REQUEST_STORAGE_TREE -> {
+                val flags = data.flags and
+                    (Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+                try { contentResolver.takePersistableUriPermission(uri, flags) } catch (_: SecurityException) {}
+                selectedTreeUri = uri
+                showSelectedFolder(uri)
+            }
+            REQUEST_EXPORT_IMAGE -> exportImageTo(uri)
         }
-        selectedTreeUri = treeUri
-        showSelectedFolder(treeUri)
     }
 
     private fun showSelectedFolder(treeUri: Uri) {
@@ -288,15 +335,13 @@ class MainActivity : Activity() {
                     val mime = if (mimeIndex >= 0) cursor.getString(mimeIndex) ?: "unknown type" else "unknown type"
                     val size = if (sizeIndex >= 0 && !cursor.isNull(sizeIndex)) cursor.getLong(sizeIndex) else -1L
                     val kind = if (mime == DocumentsContract.Document.MIME_TYPE_DIR) "FOLDER" else "FILE"
-                    val sizeLabel = if (size >= 0L) " • ${size} bytes" else ""
+                    val sizeLabel = if (size >= 0L) " • $size bytes" else ""
                     rows += "[$kind] $name\n    $mime$sizeLabel"
                 }
             }
             filesText.text = if (rows.isEmpty()) {
-                "Folder selected, but no visible child items were returned by its document provider."
-            } else {
-                "Selected folder contents (top level):\n\n" + rows.joinToString("\n\n")
-            }
+                "Folder selected, but no visible child items were returned."
+            } else "Selected folder contents (top level):\n\n" + rows.joinToString("\n\n")
         } catch (e: Exception) {
             filesText.text = "Could not read this folder: ${e.message ?: e.javaClass.simpleName}"
         } finally {
@@ -306,10 +351,7 @@ class MainActivity : Activity() {
 
     override fun onDestroy() {
         usbStateReceiver?.let {
-            try {
-                unregisterReceiver(it)
-            } catch (_: IllegalArgumentException) {
-            }
+            try { unregisterReceiver(it) } catch (_: IllegalArgumentException) {}
         }
         usbStateReceiver = null
         super.onDestroy()
