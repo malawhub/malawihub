@@ -123,31 +123,46 @@ object Fat16Image {
     private fun writeFileData(disk: RandomAccessFile, input: InputStream): Pair<Int, Int> {
         val clusterBytes = SECTOR_SIZE * SECTORS_PER_CLUSTER
         val buffer = ByteArray(clusterBytes)
+        val allocated = mutableListOf<Int>()
+        val allocationStart = nextFreeCluster
         var total = 0L
         var firstCluster = 0
         var previousCluster = 0
-        while (true) {
-            var count = 0
-            while (count < buffer.size) {
-                val n = input.read(buffer, count, buffer.size - count)
-                if (n < 0) break
-                if (n == 0) continue
-                count += n
+        try {
+            while (true) {
+                var count = 0
+                while (count < buffer.size) {
+                    val n = input.read(buffer, count, buffer.size - count)
+                    if (n < 0) break
+                    if (n == 0) {
+                        val single = input.read()
+                        if (single < 0) break
+                        buffer[count++] = single.toByte()
+                    } else {
+                        count += n
+                    }
+                }
+                if (count == 0) break
+                val cluster = allocateCluster()
+                allocated += cluster
+                if (firstCluster == 0) firstCluster = cluster
+                if (previousCluster != 0) setFatEntry(disk, previousCluster, cluster)
+                val sector = DATA_START + (cluster - 2) * SECTORS_PER_CLUSTER
+                disk.seek(sector.toLong() * SECTOR_SIZE)
+                disk.write(buffer, 0, count)
+                if (count < clusterBytes) disk.write(ByteArray(clusterBytes - count))
+                total += count
+                previousCluster = cluster
+                if (total > Int.MAX_VALUE) throw IllegalArgumentException("File exceeds supported size")
             }
-            if (count == 0) break
-            val cluster = allocateCluster()
-            if (firstCluster == 0) firstCluster = cluster
-            if (previousCluster != 0) setFatEntry(disk, previousCluster, cluster)
-            val sector = DATA_START + (cluster - 2) * SECTORS_PER_CLUSTER
-            disk.seek(sector.toLong() * SECTOR_SIZE)
-            disk.write(buffer, 0, count)
-            if (count < clusterBytes) disk.write(ByteArray(clusterBytes - count))
-            total += count
-            previousCluster = cluster
-            if (total > Int.MAX_VALUE) throw IllegalArgumentException("File exceeds supported size")
+            if (firstCluster != 0) setFatEntry(disk, previousCluster, 0xFFFF)
+            return total.toInt() to firstCluster
+        } catch (e: Exception) {
+            // Undo every cluster allocated for this file in both FAT copies.
+            allocated.forEach { cluster -> setFatEntry(disk, cluster, 0) }
+            nextFreeCluster = allocationStart
+            throw e
         }
-        if (firstCluster != 0) setFatEntry(disk, previousCluster, 0xFFFF)
-        return total.toInt() to firstCluster
     }
 
     private var nextFreeCluster = 2
