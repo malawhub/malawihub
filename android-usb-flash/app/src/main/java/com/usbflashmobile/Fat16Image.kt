@@ -80,7 +80,7 @@ object Fat16Image {
         val temp = File(parent, file.name + ".importing")
         val backup = File(parent, file.name + ".previous")
         if (temp.exists() && !temp.delete()) throw IllegalStateException("Could not clear temporary image")
-        if (backup.exists() && !backup.delete()) throw IllegalStateException("Could not clear previous-image backup")
+        if (backup.exists()) throw IllegalStateException("A previous-image recovery file exists. Preserve it before starting another import.")
         create(temp)
         try {
         val treeId = DocumentsContract.getTreeDocumentId(treeUri)
