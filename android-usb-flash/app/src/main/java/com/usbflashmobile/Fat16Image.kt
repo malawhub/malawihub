@@ -215,7 +215,42 @@ object Fat16Image {
         return basePart.take(8).padEnd(8, ' ') + extPart.take(3).padEnd(3, ' ')
     }
 
+    fun validate(file: File): String {
+        require(file.isFile) { "Image file does not exist" }
+        require(file.length() == IMAGE_BYTES) { "Unexpected image size" }
+        RandomAccessFile(file, "r").use { disk ->
+            val boot = ByteArray(SECTOR_SIZE)
+            disk.seek(0)
+            disk.readFully(boot)
+            require(boot[510] == 0x55.toByte() && boot[511] == 0xAA.toByte()) {
+                "Invalid FAT boot-sector signature"
+            }
+            require(read16(boot, 11) == SECTOR_SIZE) { "Invalid bytes-per-sector value" }
+            require((boot[13].toInt() and 0xFF) == SECTORS_PER_CLUSTER) { "Invalid sectors-per-cluster value" }
+            require(read16(boot, 14) == RESERVED_SECTORS) { "Invalid reserved-sector count" }
+            require((boot[16].toInt() and 0xFF) == FAT_COUNT) { "Invalid FAT copy count" }
+            require(read16(boot, 17) == ROOT_ENTRIES) { "Invalid root-directory entry count" }
+            require(read16(boot, 22) == FAT_SECTORS) { "Invalid FAT size" }
+            require(read32(boot, 32) == TOTAL_SECTORS.toLong()) { "Invalid total-sector count" }
+            require(String(boot, 54, 8, Charsets.US_ASCII).trim() == "FAT16") { "Filesystem is not FAT16" }
+            val firstFat = ByteArray(4)
+            val secondFat = ByteArray(4)
+            disk.seek(SECTOR_SIZE.toLong())
+            disk.readFully(firstFat)
+            disk.seek((1L + FAT_SECTORS) * SECTOR_SIZE)
+            disk.readFully(secondFat)
+            require(firstFat.contentEquals(secondFat)) { "FAT copies do not match" }
+            require(firstFat.contentEquals(byteArrayOf(0xF8.toByte(), 0xFF.toByte(), 0xFF.toByte(), 0xFF.toByte()))) {
+                "FAT reserved entries are invalid"
+            }
+            val dataClusters = (TOTAL_SECTORS - DATA_START) / SECTORS_PER_CLUSTER
+            require(dataClusters in 4085..65524) { "Cluster count is outside FAT16 limits" }
+        }
+        return "FAT16 image structure is valid"
+    }
+
     fun describe(file: File): String {
+        val validation = validate(file)
         RandomAccessFile(file, "r").use { disk ->
             val boot = ByteArray(SECTOR_SIZE)
             disk.seek(0)
@@ -223,7 +258,7 @@ object Fat16Image {
             val signatureOk = boot[510] == 0x55.toByte() && boot[511] == 0xAA.toByte()
             val fsType = String(boot, 54, 8, Charset.forName("US-ASCII")).trim()
             val sectors = read32(boot, 32)
-            return "Image: ${file.name}\nSize: ${file.length() / (1024 * 1024)} MiB\nFilesystem label: $fsType\nBoot signature: ${if (signatureOk) "valid" else "invalid"}\nVolume sectors: $sectors"
+            return "$validation\nImage: ${file.name}\nSize: ${file.length() / (1024 * 1024)} MiB\nFilesystem label: $fsType\nBoot signature: ${if (signatureOk) "valid" else "invalid"}\nVolume sectors: $sectors"
         }
     }
 
@@ -236,6 +271,9 @@ object Fat16Image {
         target[offset] = (value and 0xFF).toByte()
         target[offset + 1] = ((value ushr 8) and 0xFF).toByte()
     }
+
+    private fun read16(source: ByteArray, offset: Int): Int =
+        (source[offset].toInt() and 0xFF) or ((source[offset + 1].toInt() and 0xFF) shl 8)
 
     private fun put32(target: ByteArray, offset: Int, value: Int) {
         target[offset] = (value and 0xFF).toByte()
