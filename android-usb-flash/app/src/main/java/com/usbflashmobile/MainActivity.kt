@@ -136,6 +136,10 @@ class MainActivity : Activity() {
             text = "No folder selected. Choose a folder to inspect its files."
         }
         page.addView(filesText, matchWrap())
+        page.addView(Button(this).apply {
+            text = "Copy selected folder files into image"
+            setOnClickListener { importSelectedFiles() }
+        }, matchWrap())
         page.addView(refresh, matchWrap())
         page.addView(note, matchWrap())
         setContentView(ScrollView(this).apply { addView(page) })
@@ -164,6 +168,24 @@ class MainActivity : Activity() {
             catch (e: Exception) { "Image exists but validation failed: ${e.message}" }
         } else {
             "No storage image created yet. The app can create a blank 128 MiB FAT16 image."
+        }
+    }
+
+
+    private fun importSelectedFiles() {
+        val tree = selectedTreeUri
+        if (tree == null) {
+            filesText.text = "Choose a phone storage folder first."
+            return
+        }
+        try {
+            val target = File(filesDir, IMAGE_FILE_NAME)
+            val report = Fat16Image.importRootFiles(contentResolver, tree, target)
+            storageImage = target
+            imageText.text = Fat16Image.describe(target) + "\n" + report +
+                "\nStored privately inside this app. Export it to use elsewhere."
+        } catch (e: Exception) {
+            imageText.text = "Import failed: " + (e.message ?: e.javaClass.simpleName)
         }
     }
 
