@@ -35,17 +35,19 @@ if(action==="start_class"){if(!isAdmin&&!isTeacher)return json({error:"Teacher o
 if(action==="end_class"){if(!isAdmin&&!isTeacher)return json({error:"Teacher or administrator access required"},403);const classId=String(body.class_id||"");if(!classId)return json({error:"Class ID is required."},400);let updateQuery=admin.from("online_classes").update({status:"ended"}).eq("id",classId);if(!isAdmin)updateQuery=updateQuery.eq("teacher_id",user.id);const {data,error}=await updateQuery.select("id,join_code,title,subject,teacher_id,duration_minutes,starts_at,status").maybeSingle();if(error)throw error;if(!data)return json({error:"Class not found or you do not own this class."},404);return json({ok:true,class:data});}
 if(action==="list"){if(!isAdmin)return json({error:"Administrator access required"},403);const {data,error}=await admin.from("profiles").select("id,email,username,role,full_name,can_register_students,created_at").eq("role","teacher").order("created_at",{ascending:false});if(error)throw error;return json({teachers:data||[]});}
 if(action==="unregister_self"){
-  if(!isTeacher&&!isStudent&&!isAdmin)return json({error:"Only teacher or student accounts can unregister here."},403);
-  if(isAdmin)return json({error:"Administrator accounts cannot be unregistered from this portal."},403);
-  const targetId=user.id;
-  if(isTeacher)await admin.from("online_classes").update({teacher_id:null}).eq("teacher_id",targetId);
-  const {error:profileDeleteError}=await admin.from("profiles").delete().eq("id",targetId);
-  if(profileDeleteError)throw profileDeleteError;
-  const {error:deleteError}=await admin.auth.admin.deleteUser(targetId);
-  if(deleteError)throw deleteError;
-  return json({ok:true});
-}
-if(action==="list_class_students"){
+   if(!isTeacher&&!isStudent&&!isAdmin)return json({error:"Only teacher or student accounts can unregister here."},403);
+   if(isAdmin)return json({error:"Administrator accounts cannot be unregistered from this portal."},403);
+   const targetId=user.id;
+   if(isTeacher){const {error:classError}=await admin.from("online_classes").update({teacher_id:null}).eq("teacher_id",targetId);if(classError)throw classError;}
+   const {error:authDeleteError}=await admin.auth.admin.deleteUser(targetId);
+   if(authDeleteError)throw new Error("Could not delete authentication account: "+authDeleteError.message);
+   const {error:areaDeleteError}=await admin.from("user_area_roles").delete().eq("user_id",targetId);
+   if(areaDeleteError)throw new Error("Account deleted but area-role cleanup failed: "+areaDeleteError.message);
+   const {error:profileDeleteError}=await admin.from("profiles").delete().eq("id",targetId);
+   if(profileDeleteError)throw new Error("Account deleted but profile cleanup failed: "+profileDeleteError.message);
+   return json({ok:true,deleted:true});
+ }
+ if(action==="list_class_students"){
   const classId=String(body.class_id||"");
   if(!classId)return json({error:"Class ID is required."},400);
   if(!isAdmin){
@@ -71,21 +73,23 @@ if(action==="list_students"){
   return json({students:data||[]});
 }
 if(action==="unregister_user"){
-  if(!isAdmin)return json({error:"Administrator access required"},403);
-  const targetId=String(body.user_id||"");
-  const targetRole=String(body.role||"");
-  if(!targetId||!["student","teacher"].includes(targetRole))return json({error:"Student or teacher account is required."},400);
-  const {data:target,error:targetError}=await admin.from("profiles").select("id,role").eq("id",targetId).maybeSingle();
-  if(targetError)throw targetError;
-  if(!target||target.role!==targetRole)return json({error:"Account not found or role has changed."},404);
-  if(targetRole==="teacher")await admin.from("online_classes").update({teacher_id:null}).eq("teacher_id",targetId);
-  const {error:profileDeleteError}=await admin.from("profiles").delete().eq("id",targetId);
-  if(profileDeleteError)throw profileDeleteError;
-  const {error:deleteError}=await admin.auth.admin.deleteUser(targetId);
-  if(deleteError)throw deleteError;
-  return json({ok:true});
-}
-if(action==="register_teacher"){if(!isAdmin)return json({error:"Administrator access required"},403);const email=String(body.email||"").trim().toLowerCase(),password=String(body.password||""),name=String(body.name||"").trim();if(!email.includes("@"))return json({error:"Enter a valid teacher email."},400);if(password.length<8)return json({error:"Teacher password must be at least 8 characters."},400);const {data,error}=await admin.auth.admin.listUsers({page:1,perPage:1000});if(error)throw error;const found=(data.users||[]).find(u=>(u.email||"").toLowerCase()===email);if(found){const {data:existingProfile,error:ep}=await admin.from("profiles").select("role,full_name").eq("id",found.id).maybeSingle();if(ep)throw ep;const demoteAdminToTeacher=existingProfile?.role==="admin"&&email==="rasheedfoster05@gmail.com";if(existingProfile?.role==="admin"&&!demoteAdminToTeacher)return json({error:"Administrator accounts cannot be registered as teachers unless the administrator has specifically approved this account conversion."},409);const {error:e}=await admin.auth.admin.updateUserById(found.id,{password,user_metadata:{...(found.user_metadata||{}),full_name:name||existingProfile?.full_name||email,role:"teacher"}});if(e)throw e;if(demoteAdminToTeacher){const {error:roleError}=await admin.from("profiles").update({role:"teacher",full_name:name||existingProfile?.full_name||email,email}).eq("id",found.id);if(roleError)throw roleError;const {error:adminAreaError}=await admin.from("user_area_roles").delete().eq("user_id",found.id).eq("area","admin");if(adminAreaError)throw adminAreaError;}const {error:areaError}=await admin.from("user_area_roles").upsert({user_id:found.id,area:"teacher",display_name:name||existingProfile?.full_name||email},{onConflict:"user_id,area"});if(areaError)throw areaError;if(!existingProfile&&!demoteAdminToTeacher){const {error:profileCreateError}=await admin.from("profiles").upsert({id:found.id,email,role:"teacher",full_name:name||email},{onConflict:"id"});if(profileCreateError)throw profileCreateError;}else if(existingProfile?.role==="teacher"){const {error:profileUpdateError}=await admin.from("profiles").update({email,full_name:name||existingProfile.full_name||email}).eq("id",found.id);if(profileUpdateError)throw profileUpdateError;}return json({ok:true,teacher:{id:found.id,email,role:"teacher",name:name||existingProfile?.full_name||email},existing:true,multi_area:!demoteAdminToTeacher&&existingProfile?.role!=="teacher",converted_from_admin:demoteAdminToTeacher});}const {data:created,error:ce}=await admin.auth.admin.createUser({email,password,email_confirm:true,user_metadata:{full_name:name||email}});if(ce||!created.user)throw ce||new Error("Could not create teacher account");const {error:pe3}=await admin.from("profiles").upsert({id:created.user.id,email,role:"teacher",full_name:name||email},{onConflict:"id"});if(pe3)throw pe3;return json({ok:true,teacher:{id:created.user.id,email,role:"teacher",name:name||email},existing:false});}
+   if(!isAdmin)return json({error:"Administrator access required"},403);
+   const targetId=String(body.user_id||"");
+   const targetRole=String(body.role||"");
+   if(!targetId||!["student","teacher"].includes(targetRole))return json({error:"Student or teacher account is required."},400);
+   const {data:target,error:targetError}=await admin.from("profiles").select("id,role").eq("id",targetId).maybeSingle();
+   if(targetError)throw targetError;
+   if(!target||target.role!==targetRole)return json({error:"Account not found or role has changed."},404);
+   if(targetRole==="teacher"){const {error:classError}=await admin.from("online_classes").update({teacher_id:null}).eq("teacher_id",targetId);if(classError)throw new Error("Could not detach teacher from classes: "+classError.message);}
+   const {error:authDeleteError}=await admin.auth.admin.deleteUser(targetId);
+   if(authDeleteError)throw new Error("Supabase could not delete the authentication account: "+authDeleteError.message);
+   const {error:areaDeleteError}=await admin.from("user_area_roles").delete().eq("user_id",targetId);
+   if(areaDeleteError)throw new Error("Authentication account deleted, but area-role cleanup failed: "+areaDeleteError.message);
+   const {error:profileDeleteError}=await admin.from("profiles").delete().eq("id",targetId).eq("role",targetRole);
+   if(profileDeleteError)throw new Error("Authentication account deleted, but profile cleanup failed: "+profileDeleteError.message);
+   return json({ok:true,deleted:true});
+ }
+ if(action==="register_teacher"){if(!isAdmin)return json({error:"Administrator access required"},403);const email=String(body.email||"").trim().toLowerCase(),password=String(body.password||""),name=String(body.name||"").trim();if(!email.includes("@"))return json({error:"Enter a valid teacher email."},400);if(password.length<8)return json({error:"Teacher password must be at least 8 characters."},400);const {data,error}=await admin.auth.admin.listUsers({page:1,perPage:1000});if(error)throw error;const found=(data.users||[]).find(u=>(u.email||"").toLowerCase()===email);if(found){const {data:existingProfile,error:ep}=await admin.from("profiles").select("role,full_name").eq("id",found.id).maybeSingle();if(ep)throw ep;const demoteAdminToTeacher=existingProfile?.role==="admin"&&email==="rasheedfoster05@gmail.com";if(existingProfile?.role==="admin"&&!demoteAdminToTeacher)return json({error:"Administrator accounts cannot be registered as teachers unless the administrator has specifically approved this account conversion."},409);const {error:e}=await admin.auth.admin.updateUserById(found.id,{password,user_metadata:{...(found.user_metadata||{}),full_name:name||existingProfile?.full_name||email,role:"teacher"}});if(e)throw e;if(demoteAdminToTeacher){const {error:roleError}=await admin.from("profiles").update({role:"teacher",full_name:name||existingProfile?.full_name||email,email}).eq("id",found.id);if(roleError)throw roleError;const {error:adminAreaError}=await admin.from("user_area_roles").delete().eq("user_id",found.id).eq("area","admin");if(adminAreaError)throw adminAreaError;}const {error:areaError}=await admin.from("user_area_roles").upsert({user_id:found.id,area:"teacher",display_name:name||existingProfile?.full_name||email},{onConflict:"user_id,area"});if(areaError)throw areaError;if(!existingProfile&&!demoteAdminToTeacher){const {error:profileCreateError}=await admin.from("profiles").upsert({id:found.id,email,role:"teacher",full_name:name||email},{onConflict:"id"});if(profileCreateError)throw profileCreateError;}else if(existingProfile?.role==="teacher"){const {error:profileUpdateError}=await admin.from("profiles").update({email,full_name:name||existingProfile.full_name||email}).eq("id",found.id);if(profileUpdateError)throw profileUpdateError;}return json({ok:true,teacher:{id:found.id,email,role:"teacher",name:name||existingProfile?.full_name||email},existing:true,multi_area:!demoteAdminToTeacher&&existingProfile?.role!=="teacher",converted_from_admin:demoteAdminToTeacher});}const {data:created,error:ce}=await admin.auth.admin.createUser({email,password,email_confirm:true,user_metadata:{full_name:name||email}});if(ce||!created.user)throw ce||new Error("Could not create teacher account");const {error:pe3}=await admin.from("profiles").upsert({id:created.user.id,email,role:"teacher",full_name:name||email},{onConflict:"id"});if(pe3)throw pe3;return json({ok:true,teacher:{id:created.user.id,email,role:"teacher",name:name||email},existing:false});}
 if(action==="set_student_registration"){if(!isAdmin)return json({error:"Administrator access required"},403);const teacherId=String(body.teacher_id||"");if(!teacherId)return json({error:"Teacher ID is required."},400);const {error}=await admin.from("profiles").update({can_register_students:Boolean(body.allowed)}).eq("id",teacherId).eq("role","teacher");if(error)throw error;return json({ok:true});}
 if(action==="remove"){if(!isAdmin)return json({error:"Administrator access required"},403);const teacherId=String(body.teacher_id||"");if(!teacherId)return json({error:"Teacher ID is required."},400);await admin.from("online_classes").update({teacher_id:null}).eq("teacher_id",teacherId);const {error:profileDeleteError}=await admin.from("profiles").delete().eq("id",teacherId).eq("role","teacher");if(profileDeleteError)throw profileDeleteError;const {error:deleteError}=await admin.auth.admin.deleteUser(teacherId);if(deleteError)throw deleteError;return json({ok:true});}
 if(action==="register_student"){
