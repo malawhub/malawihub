@@ -101,3 +101,25 @@ The device's own `uname -r` output (`4.19.191-gcf5d6888cb1e-dirty`) remains the 
 - HONOR: no exact matching source/config located; MSC support remains unknown.
 - Neither device should be modified based on these source leads.
 - Next work should seek Samsung's exact 6.6.127 source/config and HONOR's exact firmware-matched kernel source. If those cannot be obtained, a controlled runtime capability check will still be needed, but it must not write gadget configuration or alter USB mode.
+
+## Follow-up source search (2026-12-30, second pass)
+
+### Samsung Android 15 / 6.6 source candidate
+
+- Samsung's own device update page lists the user's exact build string `A055FXXSKDZL1` as an Android 15 Galaxy A05 update. This confirms the firmware identity, but Samsung's update page does not publish the kernel configuration.
+- A public community repository, `Theman-Fromfar/a05m-kernel-6.6`, describes itself as an A05 One UI 7 / Android 15 6.6 kernel source. Its GitHub repository metadata reports its last push as 2025-09-19, and its release page identifies a kernel version of 6.6.50. The user's installed kernel is 6.6.127. This is therefore an older community source candidate, not an exact source match.
+- The inspected repository tree did not expose a clearly device-matched defconfig for the user's firmware. Searching that repository for `USB_CONFIGFS_MASS_STORAGE` did not return a device-specific configuration result. Do not infer MSC is enabled or disabled from the presence of generic Linux gadget documentation in the source tree.
+- A05 community development notes also warn that the newer 6.6 GKI/vendor setup is firmware-sensitive. This reinforces the decision not to flash or adapt an unrelated kernel binary.
+
+### HONOR source search
+
+- A GitHub repository search for `JDY-LX2 kernel HONOR MT6768` and `JDY-L52 kernel source` did not surface a matching public source repository.
+- A third-party firmware listing contains other JDY-L52 builds, but not a verified source/config matching the user's exact `JDY-L52 8.0.0.508(C186E8)` installation. Firmware listings are not kernel source and cannot establish the MSC Kconfig state.
+
+### Second-pass conclusion
+
+No exact matching source/config has been found for either installed phone:
+- Samsung SM-A055F: the public Android 15 6.6 source lead is version 6.6.50, while the installed kernel is 6.6.127.
+- HONOR JDY-LX2: no exact firmware-matched kernel source was found.
+
+The next safe route is to inspect read-only runtime evidence on each phone, not to flash community kernels. Samsung has not yet had a confirmed readable `/proc/config.gz` result in the recorded diagnostics. If the user is willing, one bounded read-only check on the Samsung may reveal the running kernel's config; if it is absent or permission-denied, stop rather than attempting privileged access. HONOR's previous config read was inaccessible, so repeating the same check there is not useful.
