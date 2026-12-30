@@ -158,3 +158,37 @@ Conclusion: the exact HONOR 4.19.191 source remains unavailable in this research
 - Do not enable, flash, root, unlock, or write to gadget interfaces on either phone.
 - Keep the Android app's USB status as unverified until exact stock configuration and a supported activation path are established.
 - The next useful evidence is the exact Samsung Open Source Release Center package for the installed firmware, plus the exact HONOR kernel source or an OEM-provided configuration. A runtime read-only capability check can supplement source evidence but cannot replace it.
+
+
+## Third Samsung source investigation (2026-12-30)
+
+### Official source-package route identified, archive not yet verified
+
+A public A05 kernel-build guide identifies Samsung's Open Source Release Center as the source for an archive named `SM-A055F_15_Opensource.zip`, containing `Kernel.tar.gz`. Its extraction script expects that archive and extracts the Samsung kernel workspace. This is a useful acquisition lead for the Android 15 A055F source, but the guide is third-party documentation: this investigation did not retrieve the archive from Samsung, verify its release identifier, or establish that it corresponds to firmware `A055FXXSKDZL1`. Do not label it an exact firmware match until the archive's own metadata and source revision are checked.
+
+Reference guide: https://github.com/Boopy75/Docker-Samsung-A05-SM-A055F
+
+### Re-check of the community 6.6 candidate
+
+The repository's generic GKI defconfig explicitly enables:
+- `CONFIG_USB_GADGET=y`
+- `CONFIG_USB_CONFIGFS=y`
+- `CONFIG_USB_CONFIGFS_MASS_STORAGE=y`
+
+This is generic GKI configuration only. The candidate's build script generates the device build from a separate MediaTek base defconfig and overlays, then runs the vendor kernel build. The generic GKI lines cannot be treated as the final device configuration. The generated final `.config` is not checked into the inspected repository, and the exact stock firmware source is still not verified. Therefore the A05 candidate remains inconclusive for MSC.
+
+### New MediaTek implementation warning
+
+A separate MediaTek ConfigFS mass-storage workaround report describes firmware where:
+- the USB gadget HAL owns ConfigFS function-link creation;
+- the HAL does not accept `mass_storage` as a supported USB configuration;
+- ordinary app or shell access cannot create the required gadget links;
+- the workaround relies on root, ptrace injection into the HAL, and direct UDC/configfs manipulation.
+
+This is not evidence that either target phone has the same restriction. It is, however, strong reason not to build an app around guessed ConfigFS writes, property changes, or HAL interference. USB Flash Mobile will not use ptrace injection, kill the USB HAL, or attempt root-only gadget manipulation as a normal activation strategy.
+
+Reference case study: https://github.com/rutorrent/mtk-configfs-mass-storage-fix
+
+### Current Samsung decision
+
+The next decisive source step is to obtain the Samsung archive from the official Open Source Release Center and verify its internal release/build metadata before inspecting its generated device configuration and USB gadget HAL implementation. If that archive cannot be matched to `A055FXXSKDZL1`, it remains a family-level reference only. Runtime inspection remains read-only. No kernel flashing, root procedure, or USB-mode modification is authorised or required for this research.
