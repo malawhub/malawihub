@@ -73,3 +73,31 @@ References:
 - Do not claim that either phone supports MSC yet.
 - Keep the common FAT16 image/file-management code separate from device-specific USB activation.
 - A successful APK build or FAT16 unit test does not prove MSC operation or TV compatibility.
+
+
+## Follow-up source inspection (2026-12-30)
+
+### Samsung source lead: useful but not an exact match
+
+Inspected public repository `physwizz/A055f`, default branch `main`, commit `cff5fceddffb446a1e61c4884de039876888eca6`.
+
+- Its `Makefile` identifies the source as Linux 4.19.191.
+- Its `arch/arm64/configs/a05m_00_defconfig` contains:
+  - `CONFIG_USB_CONFIGFS_MASS_STORAGE=y`
+  - `CONFIG_USB_CONFIGFS_SERIAL=y`
+  - MediaTek MUSB dual-role/QMU options.
+- This is positive evidence that an A05-family 4.19.191 kernel configuration enabled ConfigFS mass storage.
+- It is **not** the user's installed kernel: the user's SM-A055F reports Linux 6.6.127 and firmware `A055FXXSKDZL1`. Therefore this repository/config cannot certify the user's current kernel. Do not flash its releases or use its kernel binaries.
+
+The exact Samsung firmware string was found in public firmware metadata, which independently agrees with the user's reported build and kernel version. No exact matching 6.6.127 kernel source/config was located in this inspection.
+
+### HONOR source lead: unresolved
+
+The device's own `uname -r` output (`4.19.191-gcf5d6888cb1e-dirty`) remains the primary evidence. Public device metadata found during research reports a different kernel version for JDY-LX2; this conflict means that metadata must not be used to infer the installed kernel configuration. No exact source tree matching the user's firmware build `JDY-L52 8.0.0.508(C186E8)` was located.
+
+### Updated conclusions
+
+- Samsung: an older A05-family kernel source has MSC ConfigFS enabled, but this is not the installed 6.6.127 kernel. Current-device MSC support remains unknown.
+- HONOR: no exact matching source/config located; MSC support remains unknown.
+- Neither device should be modified based on these source leads.
+- Next work should seek Samsung's exact 6.6.127 source/config and HONOR's exact firmware-matched kernel source. If those cannot be obtained, a controlled runtime capability check will still be needed, but it must not write gadget configuration or alter USB mode.
