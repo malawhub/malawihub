@@ -192,3 +192,30 @@ Reference case study: https://github.com/rutorrent/mtk-configfs-mass-storage-fix
 ### Current Samsung decision
 
 The next decisive source step is to obtain the Samsung archive from the official Open Source Release Center and verify its internal release/build metadata before inspecting its generated device configuration and USB gadget HAL implementation. If that archive cannot be matched to `A055FXXSKDZL1`, it remains a family-level reference only. Runtime inspection remains read-only. No kernel flashing, root procedure, or USB-mode modification is authorised or required for this research.
+
+
+## Fourth Samsung source investigation (2026-12-30)
+
+### The A05 source archive lead is not an exact firmware match
+
+Inspected the build scripts and configuration in `Boopy75/Docker-Samsung-A05-SM-A055F` rather than relying only on its README.
+
+- The repository's extraction script expects an archive named `SM-A055F_15_Opensource.zip` containing `Kernel.tar.gz`.
+- Its build script explicitly sets `BUILD_NUMBER=A055FXXSHDZF1` and expects kernel identity `6.6.89-android15-8-abA055FXXSHDZF1-4k`.
+- Its README likewise states it was built against firmware `A055FXXSHDZF1` and kernel 6.6.89.
+- The user's installed firmware is `A055FXXSKDZL1`, and the device itself reports kernel `6.6.127-android15-8-abA055FXXSKDZL1-4k`.
+
+Therefore, this guide confirms a practical way to obtain and build an A055F Android 15 Samsung source archive, but the source/build evidence it documents is for an earlier firmware/kernel revision. The archive name alone does not prove that its contents match the user's current build. It is a family-level reference only.
+
+The guide's custom build also requires boot-image repacking and its documented deployment procedure includes bootloader unlocking/root-related modifications. None of those procedures are part of USB Flash Mobile's approved investigation and must not be followed for this project.
+
+### What the candidate's config actually establishes
+
+The guide's added `docker.config` does not enable or disable USB Mass Storage; it changes Linux namespace and networking options. It does not provide a final generated `.config` or a direct MSC verification. Consequently, it cannot answer whether the stock A055FXXSKDZL1 kernel has `CONFIG_USB_CONFIGFS_MASS_STORAGE` enabled.
+
+### Updated decision
+
+- Samsung source archive route: identified, but exact current-firmware source remains unverified.
+- Closest documented A05 Android 15 source/build evidence inspected here: 6.6.89 / `A055FXXSHDZF1`, not the user's 6.6.127 / `A055FXXSKDZL1`.
+- No evidence yet proves MSC is enabled in the user's stock Samsung kernel or that Samsung's USB gadget HAL permits an app-controlled MSC configuration.
+- Do not unlock, root, flash, repack, or alter USB configuration based on this source lead.
