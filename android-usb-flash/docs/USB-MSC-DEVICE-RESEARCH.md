@@ -1,0 +1,75 @@
+# USB Mass Storage device research
+
+Last reviewed: 2026-12-30
+
+## Objective
+
+USB Flash Mobile must present the phone as a genuine USB Mass Storage Class (MSC) peripheral so a TV can enumerate a disk. MTP/PTP, USB host/OTG mode, and exporting a FAT16 image are not equivalent to this function.
+
+## Device evidence
+
+### HONOR X6b — JDY-LX2
+
+User-provided read-only diagnostics:
+
+- Android 14; build `JDY-L52 8.0.0.508(C186E8)`
+- Kernel reported by the device: `4.19.191-gcf5d6888cb1e-dirty`
+- USB controller property: `musb-hdrc`
+- `sys.usb.configfs=1`
+- `sys.usb.config` and `sys.usb.state`: `manufacture`
+- `/sys/class/udc`, `/sys/kernel/config`, `/config`, and `/sys/class/android_usb` listings were denied by permissions.
+- `/proc/modules` yielded no matching USB gadget or mass-storage module lines.
+- `dmesg` yielded no accessible matching lines.
+
+Interpretation: the gadget controller, ConfigFS contents, and MSC kernel option are not verified. A ConfigFS property value is not proof that the mass-storage function is compiled in or exposed. No conclusion of support or absence is justified.
+
+### Samsung Galaxy A05 — SM-A055F
+
+User-provided read-only diagnostics:
+
+- Android 15; build `AP3A.240905.015.A2.A055FXXSKDZL1`
+- Kernel: `6.6.127-android15-8-abA055FXXSKDZL1-4k`
+- USB controller property: `musb-hdrc`
+- `sys.usb.configfs=2`
+- `sys.usb.config` and `sys.usb.state`: `sec_charging`
+- `ro.sys.usb.storage.type=mtp`
+- `storage.support.usb=1`
+- `init.svc.usbd=stopped`
+- `/proc/modules` yielded no matching USB gadget or mass-storage module lines.
+
+Interpretation: Samsung currently reports a charging-only USB function and an MTP storage type. These are not evidence of MSC gadget support. The ConfigFS property value `2` is vendor-specific state and must not be interpreted as a count or feature guarantee. Kernel configuration and gadget directory visibility have not yet been established for this device.
+
+## Kernel requirements
+
+Linux kernel Kconfig distinguishes the generic ConfigFS gadget framework from its Mass Storage function. In the upstream kernel Kconfig, `CONFIG_USB_CONFIGFS_MASS_STORAGE` depends on `USB_CONFIGFS` and `BLOCK`, and selects `USB_F_MASS_STORAGE`. The kernel's gadget ConfigFS documentation also requires a USB Device Controller (UDC) and a configured gadget. Therefore, confirming only ConfigFS or a controller property is insufficient.
+
+References:
+- Linux kernel gadget Kconfig: https://android.googlesource.com/kernel/common/+/refs/heads/android-mainline/drivers/usb/gadget/Kconfig
+- Linux kernel ConfigFS gadget documentation: https://android.googlesource.com/kernel/common/+/refs/heads/android15-6.6-2026-04/Documentation/usb/gadget_configfs.rst
+- Samsung Galaxy A05 kernel repository is referenced in the KernelSU device request for SM-A055F/M (MT6768): https://github.com/rsuntkOrgs/android_kernel_samsung_a05
+
+## Findings from public device research
+
+- A KernelSU device request identifies SM-A055F/M as Samsung Galaxy A05 on MT6768 and links a device-specific kernel source repository. This is a useful source lead, not proof that the user's exact Android 15 build has MSC enabled.
+- Public A05 kernel releases exist for other firmware revisions. They are not a safe substitute for the user's exact stock kernel and must not be flashed.
+- Public device metadata for HONOR JDY-LX2 is inconsistent with the kernel string supplied directly by the user's device. Use the device's own diagnostic output as the primary record and inspect the exact firmware source before making any kernel claim.
+
+## Next evidence required
+
+1. Obtain the exact Samsung kernel source/config corresponding to build `A055FXXSKDZL1` and inspect:
+   - `CONFIG_USB_GADGET`
+   - `CONFIG_USB_CONFIGFS`
+   - `CONFIG_USB_CONFIGFS_MASS_STORAGE`
+   - `CONFIG_USB_F_MASS_STORAGE`
+   - relevant MediaTek UDC/controller options.
+2. Identify the exact HONOR firmware/kernel source matching `JDY-L52 8.0.0.508(C186E8)`; inspect the same options and the vendor USB gadget implementation.
+3. Determine whether each stock firmware exposes a supported, permission-controlled vendor interface for selecting MSC. Do not assume generic ConfigFS paths or properties are writable.
+4. Only after source/config evidence, design an optional device-specific privileged integration. Keep it disabled by default and do not modify the live USB gadget until a safe, reversible procedure is proven.
+5. Actual MSC enumeration and read/write interoperability remain unverified until a controlled USB-host test is performed. The user has asked to defer TV testing.
+
+## Safety and product claims
+
+- Do not root, unlock the bootloader, flash a kernel, change USB properties, or write to sysfs/ConfigFS as part of read-only investigation.
+- Do not claim that either phone supports MSC yet.
+- Keep the common FAT16 image/file-management code separate from device-specific USB activation.
+- A successful APK build or FAT16 unit test does not prove MSC operation or TV compatibility.
