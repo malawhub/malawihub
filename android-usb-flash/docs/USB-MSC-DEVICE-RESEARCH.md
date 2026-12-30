@@ -123,3 +123,38 @@ No exact matching source/config has been found for either installed phone:
 - HONOR JDY-LX2: no exact firmware-matched kernel source was found.
 
 The next safe route is to inspect read-only runtime evidence on each phone, not to flash community kernels. Samsung has not yet had a confirmed readable `/proc/config.gz` result in the recorded diagnostics. If the user is willing, one bounded read-only check on the Samsung may reveal the running kernel's config; if it is absent or permission-denied, stop rather than attempting privileged access. HONOR's previous config read was inaccessible, so repeating the same check there is not useful.
+
+
+## Second source inspection (2026-12-30)
+
+### Samsung A05 Android 15 / Linux 6.6 source lead
+
+Located public repository [Theman-Fromfar/a05m-kernel-6.6](https://github.com/Theman-Fromfar/a05m-kernel-6.6), described by its author as an A05 (A055F/M) One UI 7 Android 15 6.6 kernel source tree.
+
+Inspection results:
+
+- The repository contains a Linux 6.6 kernel tree and a MediaTek device-modules build tree.
+- Its generic `kernel-6.6/arch/arm64/configs/gki_defconfig` enables `CONFIG_USB_GADGET=y`, `CONFIG_USB_CONFIGFS=y`, and `CONFIG_USB_CONFIGFS_MASS_STORAGE=y`.
+- However, its build script does **not** simply build that generic GKI defconfig. It generates a device build configuration from `mediatek-bazel_defconfig` with overlays including `mt6768_overlay.config`, `S96818AA1.config`, and `S96818AA1_debug.config`.
+- The device defconfig enables MediaTek MUSB dual-role and QMU options, but the inspected device defconfig/overlays did not explicitly show `CONFIG_USB_CONFIGFS_MASS_STORAGE`.
+- The repository README describes a community/custom kernel build and instructs users to flash the resulting package. It is not an official Samsung stock-source match for firmware `A055FXXSKDZL1`.
+
+Conclusion: this is a materially closer 6.6/Android 15/A05-family source lead than the older 4.19 source, and it confirms that the generic GKI configuration has MSC enabled. It still does **not** prove that the device-specific generated configuration or the user's stock kernel has MSC enabled. The final generated `.config` and matching stock source revision are still required. No binary, custom kernel, or flashing instructions are being used.
+
+Repository inspected: https://github.com/Theman-Fromfar/a05m-kernel-6.6
+
+### HONOR X6b source search
+
+- Repeated exact-string searches for the reported kernel suffix `gcf5d6888cb1e`, firmware `JDY-L52 8.0.0.508`, and model `JDY-LX2` did not locate a matching kernel source/configuration.
+- HONOR's official product/support pages confirm the JDY-LX2 model and OTG support, but OTG describes host capability and does not establish USB device-side MSC gadget support.
+- A recently surfaced HONOR MediaTek utility identifies JDY-LX2 as an X6b variant on newer MagicOS 10; it concerns bootloader servicing, not the user's MagicOS 8.0 kernel source or MSC capability. It is not a reason to unlock or modify this phone.
+
+Conclusion: the exact HONOR 4.19.191 source remains unavailable in this research pass. The kernel string reported directly by the device remains authoritative for this investigation; conflicting public device databases are not used.
+
+### Current decision
+
+- Samsung A05: promising 6.6 source lead; stock MSC support remains unverified.
+- HONOR X6b: exact source/config not found; MSC support remains unverified.
+- Do not enable, flash, root, unlock, or write to gadget interfaces on either phone.
+- Keep the Android app's USB status as unverified until exact stock configuration and a supported activation path are established.
+- The next useful evidence is the exact Samsung Open Source Release Center package for the installed firmware, plus the exact HONOR kernel source or an OEM-provided configuration. A runtime read-only capability check can supplement source evidence but cannot replace it.
