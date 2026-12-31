@@ -244,3 +244,44 @@ The build guide is explicitly tied to `A055FXXSHDZF1` / kernel 6.6.89, whereas t
 - The installed kernel's MSC Kconfig state and Samsung USB gadget HAL policy remain unknown.
 - Continue only with source acquisition and static inspection. Do not unlock, root, flash, repack boot images, write ConfigFS/sysfs, change USB properties, or ask the user to test the TV.
 - If the official archive is not publicly retrievable or its revision cannot be matched, record that limitation rather than substituting an older community kernel.
+
+
+## Sixth Samsung source investigation (2026-12-31)
+
+### Official firmware identity reconfirmed
+
+Samsung's own update page currently lists build `A055FXXSKDZL1` for SM-A055F on Android 15, with release date 2026-12-16 for the page's region variant and security patch 2026-11-05. The user's build identity remains consistent with this. Third-party firmware metadata reports kernel `6.6.127-android15-8-abA055FXXSKDZL1-4k`; treat that as corroboration, with the device's own diagnostic as primary evidence.
+
+Reference: https://doc.samsungmobile.com/SM-A055F/028198231124/wel.html
+
+### Samsung Open Source Release Center: access limitation
+
+Attempted to open Samsung's public search endpoint for `SM-A055F` (`https://opensource.samsung.com/uploadSearch?searchValue=SM-A055F`). The research client could not retrieve the page. Searches did not surface a publicly indexed Samsung source archive or a source-release identifier tied to `A055FXXSKDZL1`.
+
+Therefore no claim is made that the matching archive has been obtained. The previously identified filename `SM-A055F_15_Opensource.zip` is still only a third-party guide's expected filename, not verified archive metadata.
+
+### Re-inspection of the third-party A05 build guide
+
+Fetched and read the guide's actual `scripts/01-extract-source.sh`, `scripts/04-build-kernel.sh`, `configs/docker.config`, and README.
+
+- The extraction script opens the supplied ZIP and extracts the member named exactly `Kernel.tar.gz`. It does not verify a Samsung source-release ID or compare the archive to the installed firmware.
+- The build script generates its device build config from `mediatek-bazel_defconfig` with overlays `mt6768_overlay.config S96818AA1.config S96818AA1_debug.config docker.config`.
+- It explicitly stamps `BUILD_NUMBER=A055FXXSHDZF1` and expects kernel identity `6.6.89-android15-8-abA055FXXSHDZF1-4k`.
+- The included `docker.config` changes container-related namespace/network options; it does not set `CONFIG_USB_CONFIGFS_MASS_STORAGE`.
+- The guide states that its workflow unlocks the bootloader, roots with Magisk, disables AVB, repacks and flashes boot images. Its README warns that custom binaries normally trip the Samsung Knox warranty fuse, which stock restoration does not reset.
+
+This confirms the guide is not a safe or exact source/build recipe for the user's current firmware and does not answer the MSC question. Do not run its build/flash procedure for USB Flash Mobile.
+
+### Kernel source search result
+
+A GitHub code search for `CONFIG_USB_CONFIGFS_MASS_STORAGE` within `Theman-Fromfar/a05m-kernel-6.6` returned no matching indexed file. This does not prove the option is disabled; it means the repository search did not provide the missing final device `.config` evidence.
+
+### Decision and next step
+
+The official source portal is currently inaccessible to this research path, and no exact source archive or final configuration for `A055FXXSKDZL1` has been verified. The responsible next step is to obtain the archive directly from Samsung Open Source Release Center (search model `SM-A055F`) and inspect its release metadata locally before extracting or analysing it. The archive itself is source material only; no phone firmware, boot image, or kernel binary is needed for static Kconfig inspection.
+
+Until that exact source is available:
+- Samsung stock MSC support and Samsung USB gadget HAL policy remain unknown.
+- Do not substitute the 6.6.89 community build or generic GKI defconfig.
+- Do not root, unlock, flash, disable AVB, alter USB properties, or write ConfigFS/sysfs.
+- Continue keeping the app's MSC status unverified.
