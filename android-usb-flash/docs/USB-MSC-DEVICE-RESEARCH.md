@@ -219,3 +219,28 @@ The guide's added `docker.config` does not enable or disable USB Mass Storage; i
 - Closest documented A05 Android 15 source/build evidence inspected here: 6.6.89 / `A055FXXSHDZF1`, not the user's 6.6.127 / `A055FXXSKDZL1`.
 - No evidence yet proves MSC is enabled in the user's stock Samsung kernel or that Samsung's USB gadget HAL permits an app-controlled MSC configuration.
 - Do not unlock, root, flash, repack, or alter USB configuration based on this source lead.
+
+
+## Fifth Samsung source investigation (2026-12-31)
+
+### Confirmed installed firmware identity
+
+Samsung's device update page lists Galaxy A05 (SM-A055F) build `A055FXXSKDZL1` as Android 15, released 2026-12-10, with security patch level 2026-11-05. This independently confirms the firmware build reported by the user's phone. A separate firmware metadata listing reports the same build's kernel as `6.6.127-android15-8-abA055FXXSKDZL1-4k`, also matching the user's diagnostic output.
+
+References:
+- Samsung device update page: https://doc.samsungmobile.com/SM-A055F/028197231124/wel.html
+- Firmware metadata (secondary source): https://samfrew.com/download/Galaxy__A05__/huhg/XFA/A055FXXSKDZL1/A055FOJMKDZL1
+
+### Exact source archive remains unverified
+
+The Samsung Open Source Release Center search URL for SM-A055F was not accessible to this research client. The third-party build guide's archive name `SM-A055F_15_Opensource.zip` and extraction script therefore remain an acquisition lead only. No Samsung archive bytes, archive release identifier, embedded kernel source revision, generated `.config`, or gadget HAL implementation for `A055FXXSKDZL1` has been obtained.
+
+The build guide is explicitly tied to `A055FXXSHDZF1` / kernel 6.6.89, whereas the user's device is `A055FXXSKDZL1` / kernel 6.6.127. Do not use its build output or assume its configuration applies to the user's phone.
+
+### Investigation outcome and next safe step
+
+- The exact stock firmware identity is now independently confirmed.
+- The official Samsung source package for that exact build is still not downloaded or verified.
+- The installed kernel's MSC Kconfig state and Samsung USB gadget HAL policy remain unknown.
+- Continue only with source acquisition and static inspection. Do not unlock, root, flash, repack boot images, write ConfigFS/sysfs, change USB properties, or ask the user to test the TV.
+- If the official archive is not publicly retrievable or its revision cannot be matched, record that limitation rather than substituting an older community kernel.
